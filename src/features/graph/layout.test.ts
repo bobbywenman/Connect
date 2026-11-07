@@ -35,6 +35,10 @@ function fixture() {
   return buildGraph(people, rows, 'me');
 }
 
+// d3-force schedules one internal timer tick when a simulation is created (we stop it
+// immediately); let it drain so it doesn't fire after Jest tears the environment down.
+afterAll(() => new Promise<void>((resolve) => setTimeout(resolve, 50)));
+
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.hypot(a.x - b.x, a.y - b.y);
 
