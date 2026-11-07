@@ -30,16 +30,17 @@ For the next Claude session, running on the developer's Mac. Read this first, th
 | KT-29, KT-30 part 1 | Events list/detail/form; attendee picker. **#34 stays open** for part 2                                                                              |
 | KT-33               | Duplicate detection (warning on save, Settings → Possible duplicates)                                                                                |
 | KT-36, KT-37        | Birthday/anniversary local reminders; Settings → Notifications (lead time, hour, toggles)                                                            |
+| KT-20, KT-21        | Add-relationship 3-step flow (from person detail, or long-press a row in the people list); badge menu to change/remove                               |
+| KT-35               | Graph view: List / Graph switch per network, tap to center and hop, double-tap / long-press / View profile opens (D-18)                              |
 
 ### In progress (branches pushed, NOT merged; agents stopped at a usage limit)
 
 Each branch ends with a `WIP` commit. Check out the branch, read the diff, finish, run all checks, merge into `main` with `Closes #N`.
 
-| Branch                  | Ticket                                                                              | State when stopped                                                                                                                                                                                        |
-| ----------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kt-20-relationships`   | KT-20 + KT-21 (#24, #25): add-relationship 3-step flow, badge menu to change/remove | Code written incl. tests files; typecheck passed; lint + new tests NOT yet run; e2e screenshots taken. Based on an older `main`: merge `origin/main` in first. **Highest priority**: study mode needs it. |
-| `kt-28-new-this-month`  | KT-28 (#32): "New this month" home section + see-all screen                         | Code + tests written; final checks not confirmed                                                                                                                                                          |
-| `kt-31-contacts-import` | KT-31 (#35): import from phone contacts (`src/features/import/`)                    | Partial: core logic files were being written; nothing verified. Design notes: keep the candidates → review → import pipeline source-agnostic so KT-32 (LinkedIn CSV) reuses it.                           |
+| Branch                  | Ticket                                                           | State when stopped                                                                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kt-28-new-this-month`  | KT-28 (#32): "New this month" home section + see-all screen      | Code + tests written; final checks not confirmed                                                                                                                                |
+| `kt-31-contacts-import` | KT-31 (#35): import from phone contacts (`src/features/import/`) | Partial: core logic files were being written; nothing verified. Design notes: keep the candidates → review → import pipeline source-agnostic so KT-32 (LinkedIn CSV) reuses it. |
 
 ## What's left (suggested order)
 
@@ -82,7 +83,7 @@ Alternative: run local Supabase on the Mac (`npm run db:start`, needs Docker) an
 ```bash
 git pull origin main
 npm install
-npx expo prebuild --platform ios        # re-run whenever native packages change
+LANG=en_US.UTF-8 npx expo prebuild --platform ios   # re-run whenever native packages change (LANG avoids a CocoaPods encoding crash)
 open ios/*.xcworkspace
 ```
 
@@ -90,7 +91,11 @@ In Xcode: KnowThem target → Signing & Capabilities → Team = the user's Apple
 
 Bundle ID is `com.bobbywenman.knowthem` (set in `app.json`). Ask the user before changing it.
 
+**Free Apple account:** personal teams cannot sign the Push Notifications capability that `expo-notifications` adds. After every prebuild, delete the `aps-environment` key from `ios/KnowThem/KnowThem.entitlements` (`/usr/libexec/PlistBuddy -c "Delete :aps-environment" ios/KnowThem/KnowThem.entitlements`). Local reminders still work. Keep the key once a paid account is used.
+
 ### Never verified on a real device (test these)
+
+- Graph view (KT-35): pan/pinch smoothness with ~100 people, double-tap vs single tap, long-press, hop animation, VoiceOver node actions ("Open profile"), names at large Dynamic Type.
 
 - Session restore after a cold app restart (SecureStore chunked storage); token refresh on foreground.
 - Keyboard handling on all forms; iOS password/email autofill.
