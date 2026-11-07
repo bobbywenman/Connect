@@ -129,7 +129,10 @@ describe('NotificationSettingsScreen: settings', () => {
         reminders: expect.objectContaining({ birthdays: false, legacy: 'kept' }),
       }),
     ]);
-    expect(screen.getByRole('switch', { name: 'Birthday reminders' })).not.toBeChecked();
+    // The switch reflects the saved settings once the profile refetch has rendered.
+    await waitFor(() =>
+      expect(screen.getByRole('switch', { name: 'Birthday reminders' })).not.toBeChecked(),
+    );
   });
 
   it('stores the monthly summary switch without scheduling anything new', async () => {

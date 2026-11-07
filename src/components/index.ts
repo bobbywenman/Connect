@@ -9,4 +9,5 @@ export * from './ConfirmDialog';
 export * from './EmptyState';
 export * from './RadioGroup';
 export * from './Screen';
+export * from './SegmentedControl';
 export * from './TextField';
