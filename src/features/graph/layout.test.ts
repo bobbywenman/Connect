@@ -7,6 +7,7 @@ import {
   bounds,
   computeLayout,
   computeLayoutChunked,
+  edgeBounds,
   fitTransform,
   type Positions,
 } from './layout';
@@ -116,6 +117,37 @@ describe('computeLayout', () => {
     const started = Date.now();
     computeLayout(graph);
     expect(Date.now() - started).toBeLessThan(1500);
+  });
+});
+
+describe('computeLayout ordering', () => {
+  it('gives the same positions whatever order the rows arrive in', () => {
+    const graph = fixture();
+    const shuffled = {
+      ...graph,
+      nodes: [...graph.nodes].reverse(),
+      edges: [...graph.edges].reverse(),
+    };
+    expect(new Map([...computeLayout(shuffled)].sort())).toEqual(
+      new Map([...computeLayout(graph)].sort()),
+    );
+  });
+});
+
+describe('edgeBounds', () => {
+  it('covers only the ends of the given lines', () => {
+    const positions = new Map([
+      ['a', { x: 0, y: 0 }],
+      ['b', { x: 100, y: 50 }],
+      ['far', { x: 5000, y: 5000 }],
+    ]);
+    expect(edgeBounds([{ a: 'a', b: 'b' }], positions)).toEqual({
+      minX: 0,
+      minY: 0,
+      maxX: 100,
+      maxY: 50,
+    });
+    expect(edgeBounds([], positions)).toBeNull();
   });
 });
 

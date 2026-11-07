@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import type { NetworkPerson } from '@/features/people/listing';
@@ -102,5 +102,59 @@ describe('GraphCanvas', () => {
     expect(onTapNode).toHaveBeenCalledWith('sarah');
     await fireEvent(sarah, 'accessibilityAction', { nativeEvent: { actionName: 'openProfile' } });
     expect(onOpenProfile).toHaveBeenCalledWith('sarah');
+  });
+
+  it('draws the line layer when people are related', async () => {
+    await renderCanvas();
+    expect(screen.getByTestId('graph-edges', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('draws no line layer when nobody is related', async () => {
+    const loners = buildGraph([p('me', 'Alex', { is_self: true }), p('jake', 'Jake')], [], 'me');
+    await render(
+      <GestureHandlerRootView>
+        <GraphCanvas
+          graph={loners}
+          positions={computeLayout(loners)}
+          centeredId={null}
+          visibleIds={null}
+          photoUrls={{}}
+          onTapNode={jest.fn()}
+          onTapEmpty={jest.fn()}
+          onOpenProfile={jest.fn()}
+        />
+      </GestureHandlerRootView>,
+    );
+    expect(screen.queryByTestId('graph-edges', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByLabelText('Jake Wenman')).toBeTruthy();
+  });
+
+  it('keeps the zoom when the visible area changes size', async () => {
+    await renderCanvas();
+    const viewport = screen.getByTestId('graph-viewport');
+    const scaleNow = () => {
+      const style = [
+        screen.getByTestId('graph-content', { includeHiddenElements: true }).props.style,
+      ]
+        .flat(Infinity)
+        .find((x: { transform?: unknown }) => x && x.transform) as {
+        transform: { scale?: number }[];
+      };
+      return style.transform.find((x) => x.scale !== undefined)?.scale;
+    };
+    // The mocked animated style is computed during render, so lay out twice per size: once
+    // to run the fit, once to re-render with its result.
+    const layout = async (height: number) => {
+      for (let i = 0; i < 2; i++) {
+        await act(async () => {
+          fireEvent(viewport, 'layout', { nativeEvent: { layout: { width: 400, height } } });
+        });
+      }
+    };
+    await layout(300);
+    const fitted = scaleNow();
+    expect(fitted).not.toBe(1);
+    await layout(220);
+    expect(scaleNow()).toBe(fitted);
   });
 });

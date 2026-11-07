@@ -57,20 +57,27 @@ interface Prepared {
   loners: string[];
 }
 
+const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
 function prepare(graph: Graph, seed: number): Prepared {
-  const loners = graph.nodes
+  // Sort everything by id: d3 seeds starting positions by array index, and query row order
+  // can change on any refetch. Same people and links → same layout.
+  const nodes = [...graph.nodes].sort((x, y) => byId(x.id, y.id));
+  const loners = nodes
     .filter((n) => !n.isSelf && (graph.adjacency.get(n.id)?.size ?? 0) === 0)
     .map((n) => n.id);
   const lonerSet = new Set(loners);
-  const simNodes: SimNode[] = graph.nodes
+  const simNodes: SimNode[] = nodes
     .filter((n) => !lonerSet.has(n.id))
     .map((n) => (n.isSelf ? { id: n.id, fx: 0, fy: 0 } : { id: n.id }));
   if (simNodes.length === 0) return { simulation: null, simNodes, loners };
 
-  const links: SimulationLinkDatum<SimNode>[] = graph.edges.map((e) => ({
-    source: e.a,
-    target: e.b,
-  }));
+  const links: SimulationLinkDatum<SimNode>[] = [...graph.edges]
+    .sort((x, y) => byId(x.key, y.key))
+    .map((e) => ({
+      source: e.a,
+      target: e.b,
+    }));
   const simulation = forceSimulation<SimNode>(simNodes)
     .randomSource(seededRandom(seed))
     .force(
@@ -143,6 +150,16 @@ export function bounds(positions: Positions, ids?: Iterable<string>): Bounds {
     maxX: Math.max(...points.map((q) => q.x)),
     maxY: Math.max(...points.map((q) => q.y)),
   };
+}
+
+/** Bounding box of the ends of `edges`, or null when there are none. */
+export function edgeBounds(
+  edges: readonly { a: string; b: string }[],
+  positions: Positions,
+): Bounds | null {
+  const ids = new Set(edges.flatMap((e) => [e.a, e.b]));
+  const known = [...ids].filter((id) => positions.has(id));
+  return known.length > 0 ? bounds(positions, known) : null;
 }
 
 /** Scale and offset that center `b` in the viewport, clamped to [MIN_SCALE, MAX_SCALE]. */

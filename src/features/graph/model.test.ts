@@ -1,7 +1,7 @@
 import type { NetworkPerson } from '@/features/people/listing';
 import { buildRelationship, type RelationshipRow } from '@/features/relationships';
 
-import { buildGraph, edgeLabel, nodeAccessibilityLabel, type Graph } from './model';
+import { buildGraph, edgeLabel, graphShape, nodeAccessibilityLabel, type Graph } from './model';
 
 function p(id: string, first: string, last: string | null, extra: Partial<NetworkPerson> = {}) {
   return {
@@ -128,5 +128,23 @@ describe('nodeAccessibilityLabel', () => {
 
   it('calls the self person "You"', () => {
     expect(nodeAccessibilityLabel(node('me'), null, null)).toBe('You');
+  });
+});
+
+describe('graphShape', () => {
+  it('ignores row order, so a refetch that only reorders rows keeps the layout', () => {
+    const rows = [
+      buildRelationship('mom', 'sarah', 'parent'),
+      buildRelationship('me', 'jake', 'sibling'),
+    ];
+    const a = buildGraph(people, rows, 'me');
+    const b = buildGraph([...people].reverse(), [...rows].reverse(), 'me');
+    expect(graphShape(a)).toBe(graphShape(b));
+  });
+
+  it('changes when someone is added or a relationship appears', () => {
+    const base = buildGraph(people, [], 'me');
+    const linked = buildGraph(people, [buildRelationship('mom', 'sarah', 'parent')], 'me');
+    expect(graphShape(base)).not.toBe(graphShape(linked));
   });
 });

@@ -14,8 +14,9 @@ import Svg, { Line } from 'react-native-svg';
 
 import { colors, fontSizes, fontWeights, radii, spacing } from '@/constants';
 
+import { hitRadius, panBy, zoomAround } from '../camera';
 import { hitTest } from '../hitTest';
-import { MAX_SCALE, MIN_SCALE, bounds, fitTransform, type Positions } from '../layout';
+import { bounds, edgeBounds, fitTransform, type Positions } from '../layout';
 import { edgeLabel, nodeAccessibilityLabel, type Graph, type GraphEdge } from '../model';
 import { GraphNodeView, type NodeEmphasis } from './GraphNodeView';
 
@@ -32,12 +33,12 @@ export interface GraphCanvasProps {
   onOpenProfile: (id: string) => void;
 }
 
-/** Tap tolerance around a person's center, in graph units (avatar radius + some slack). */
-const HIT_RADIUS = 30;
 const FIT_PADDING = 48;
 /** Extra room around the drawing so names and pills are not clipped. */
 const DRAW_MARGIN = 80;
 const CENTER_ANIMATION_MS = 250;
+/** How long a first tap waits for a second one. Short, so hopping between people feels quick. */
+const DOUBLE_TAP_DELAY_MS = 250;
 
 export function GraphCanvas({
   graph,
@@ -53,7 +54,6 @@ export function GraphCanvas({
   const scale = useSharedValue(1);
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
-  const start = useSharedValue({ scale: 1, tx: 0, ty: 0 });
 
   const isVisible = useCallback((id: string) => !visibleIds || visibleIds.has(id), [visibleIds]);
   const nodes = useMemo(() => graph.nodes.filter((n) => isVisible(n.id)), [graph, isVisible]);
@@ -73,11 +73,12 @@ export function GraphCanvas({
     return map;
   }, [graph, centeredId]);
 
-  // Fit the view whenever what's shown changes: everyone, or the large-network window.
+  // Fit the view when it first appears and when what's shown changes (everyone, or the
+  // large-network window). A later size change of the visible area keeps the user's zoom.
   const fittedFor = useRef<string | null>(null);
   useEffect(() => {
     if (!viewport || positions.size === 0) return;
-    const key = `${viewport.width}x${viewport.height}:${visibleIds ? [...visibleIds].sort().join(',') : '*'}:${positions.size}`;
+    const key = `${visibleIds ? [...visibleIds].sort().join(',') : '*'}:${positions.size}`;
     if (fittedFor.current === key) return;
     fittedFor.current = key;
     const t = fitTransform(bounds(positions, visibleIds ?? undefined), viewport, FIT_PADDING);
@@ -109,7 +110,7 @@ export function GraphCanvas({
       { scale: scale.get(), tx: tx.get(), ty: ty.get() },
       positions,
       visibleIds,
-      HIT_RADIUS,
+      hitRadius(scale.get()),
     );
   const handleTap = (x: number, y: number) => {
     const id = personAt(x, y);
@@ -121,34 +122,31 @@ export function GraphCanvas({
     if (id) onOpenProfile(id);
   };
 
+  // Pan and pinch each apply only this frame's change, so they can run together without
+  // overwriting each other.
   const pan = usePanGesture({
-    onBegin: () => {
-      'worklet';
-      start.set({ scale: scale.get(), tx: tx.get(), ty: ty.get() });
-    },
     onUpdate: (e) => {
       'worklet';
-      tx.set(start.get().tx + e.translationX);
-      ty.set(start.get().ty + e.translationY);
+      const next = panBy({ scale: scale.get(), tx: tx.get(), ty: ty.get() }, e.changeX, e.changeY);
+      tx.set(next.tx);
+      ty.set(next.ty);
     },
   });
   const pinch = usePinchGesture({
-    onBegin: () => {
-      'worklet';
-      start.set({ scale: scale.get(), tx: tx.get(), ty: ty.get() });
-    },
     onUpdate: (e) => {
       'worklet';
-      const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, start.get().scale * e.scale));
-      // Keep the point under the fingers still while zooming.
-      const ratio = next / start.get().scale;
-      scale.set(next);
-      tx.set(e.focalX - (e.focalX - start.get().tx) * ratio);
-      ty.set(e.focalY - (e.focalY - start.get().ty) * ratio);
+      const next = zoomAround({ scale: scale.get(), tx: tx.get(), ty: ty.get() }, e.scaleChange, {
+        x: e.focalX,
+        y: e.focalY,
+      });
+      scale.set(next.scale);
+      tx.set(next.tx);
+      ty.set(next.ty);
     },
   });
   const doubleTap = useTapGesture({
     numberOfTaps: 2,
+    maxDelay: DOUBLE_TAP_DELAY_MS,
     runOnJS: true,
     onActivate: (e) => handleOpen(e.x, e.y),
   });
@@ -170,11 +168,13 @@ export function GraphCanvas({
     transform: [{ translateX: tx.get() }, { translateY: ty.get() }, { scale: scale.get() }],
   }));
 
-  const box = bounds(positions);
-  const drawX = box.minX - DRAW_MARGIN;
-  const drawY = box.minY - DRAW_MARGIN;
-  const drawW = box.maxX - box.minX + DRAW_MARGIN * 2;
-  const drawH = box.maxY - box.minY + DRAW_MARGIN * 2;
+  // Size the line layer to the visible lines only: a canvas covering everyone (including the
+  // ring of unrelated people) can get thousands of points wide and exhaust memory on device.
+  const lineBox = edgeBounds(edges, positions);
+  const drawX = lineBox ? lineBox.minX - DRAW_MARGIN : 0;
+  const drawY = lineBox ? lineBox.minY - DRAW_MARGIN : 0;
+  const drawW = lineBox ? lineBox.maxX - lineBox.minX + DRAW_MARGIN * 2 : 0;
+  const drawH = lineBox ? lineBox.maxY - lineBox.minY + DRAW_MARGIN * 2 : 0;
 
   const emphasisOf = (id: string): NodeEmphasis => {
     if (!centeredId) return 'normal';
@@ -187,39 +187,43 @@ export function GraphCanvas({
   return (
     <GestureDetector gesture={gesture}>
       <View
+        testID="graph-viewport"
         style={styles.viewport}
         onLayout={(e: LayoutChangeEvent) => {
           const { width, height } = e.nativeEvent.layout;
           setViewport({ width, height });
         }}
       >
-        <Animated.View style={[styles.content, contentStyle]}>
-          <Svg
-            style={{ position: 'absolute', left: drawX, top: drawY }}
-            width={drawW}
-            height={drawH}
-            viewBox={`${drawX} ${drawY} ${drawW} ${drawH}`}
-            pointerEvents="none"
-          >
-            {edges.map((e) => {
-              const a = positions.get(e.a);
-              const b = positions.get(e.b);
-              if (!a || !b) return null;
-              const on = isHighlighted(e);
-              return (
-                <Line
-                  key={e.key}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  stroke={on ? colors.primary : colors.border}
-                  strokeWidth={on ? 3 : 1.5}
-                  strokeOpacity={centeredId && !on ? 0.4 : 1}
-                />
-              );
-            })}
-          </Svg>
+        <Animated.View testID="graph-content" style={[styles.content, contentStyle]}>
+          {lineBox ? (
+            <Svg
+              testID="graph-edges"
+              style={{ position: 'absolute', left: drawX, top: drawY }}
+              width={drawW}
+              height={drawH}
+              viewBox={`${drawX} ${drawY} ${drawW} ${drawH}`}
+              pointerEvents="none"
+            >
+              {edges.map((e) => {
+                const a = positions.get(e.a);
+                const b = positions.get(e.b);
+                if (!a || !b) return null;
+                const on = isHighlighted(e);
+                return (
+                  <Line
+                    key={e.key}
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    stroke={on ? colors.primary : colors.border}
+                    strokeWidth={on ? 3 : 1.5}
+                    strokeOpacity={centeredId && !on ? 0.4 : 1}
+                  />
+                );
+              })}
+            </Svg>
+          ) : null}
           {nodes.map((node) => {
             const point = positions.get(node.id);
             if (!point) return null;

@@ -11,7 +11,7 @@ import { usePhotoUrls } from '@/features/people/photoHooks';
 import { displayName } from '@/features/relationships';
 
 import { computeLayoutChunked, type Positions } from '../layout';
-import { buildGraph } from '../model';
+import { buildGraph, graphShape } from '../model';
 import { graphReducer, visibleIds, type GraphViewState } from '../state';
 import { FindPersonSheet } from './FindPersonSheet';
 import { GraphCanvas } from './GraphCanvas';
@@ -27,9 +27,7 @@ export function NetworkGraphScreen({ networkId }: { networkId: string }) {
     [data],
   );
   // Re-run the layout only when who is in the graph or how they connect changes.
-  const shape = graph
-    ? `${graph.nodes.map((n) => n.id).join(',')}|${graph.edges.map((e) => e.key).join(',')}`
-    : '';
+  const shape = graph ? graphShape(graph) : '';
   const [layout, setLayout] = useState<{ shape: string; positions: Positions } | null>(null);
   const [view, dispatch] = useReducer(graphReducer, EMPTY_STATE);
   const [findOpen, setFindOpen] = useState(false);
@@ -178,7 +176,12 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   windowText: { flex: 1, fontSize: fontSizes.sm, color: colors.textSecondary },
+  // Floats over the graph so showing it never resizes the canvas (which would move the view).
   card: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

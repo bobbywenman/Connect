@@ -65,6 +65,16 @@ export function buildGraph(
   return { nodes, edges: [...byKey.values()], adjacency, selfId };
 }
 
+/**
+ * Identity of the graph's structure (who is in it and who is linked), independent of row
+ * order. The layout is recomputed only when this changes.
+ */
+export function graphShape(graph: Graph): string {
+  const ids = graph.nodes.map((n) => n.id).sort();
+  const keys = graph.edges.map((e) => e.key).sort();
+  return `${ids.join(',')}|${keys.join(',')}`;
+}
+
 /** What `connectedId` is to the other person in one row, e.g. "Parent" or a custom label. */
 function labelOf(row: RelationshipRow, connectedId: string): string {
   const view = describeFrom(row, connectedId);
