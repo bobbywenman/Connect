@@ -161,7 +161,7 @@ export function displayName(person: PersonName | undefined): string {
   return person?.preferred_name?.trim() || person?.first_name.trim() || 'Someone';
 }
 
-function possessive(name: string): string {
+export function possessive(name: string): string {
   return name.endsWith('s') ? `${name}'` : `${name}'s`;
 }
 
