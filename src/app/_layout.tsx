@@ -2,7 +2,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useNotificationNavigation, useReminderSync } from '@/features/notifications/hooks';
 import { queryClient, setupFocusManager } from '@/lib/queryClient';
@@ -33,14 +34,18 @@ export default function RootLayout() {
   useNotificationNavigation();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {status === 'loading' ? (
-        // Blank splash while the stored session is read.
-        <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />
-      ) : (
-        <Stack screenOptions={{ headerShown: false }} />
-      )}
-      <StatusBar style="dark" />
-    </QueryClientProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <QueryClientProvider client={queryClient}>
+        {status === 'loading' ? (
+          // Blank splash while the stored session is read.
+          <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />
+        ) : (
+          <Stack screenOptions={{ headerShown: false }} />
+        )}
+        <StatusBar style="dark" />
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 } });
