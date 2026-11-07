@@ -51,9 +51,10 @@ describe('buildGraph', () => {
     ];
     const graph = buildGraph(people, rows, 'me');
     expect(graph.edges).toHaveLength(1);
-    expect(graph.edges[0].rows).toHaveLength(2);
-    expect(graph.edges[0].a < graph.edges[0].b).toBe(true);
-    expect(graph.edges[0].key).toBe(`${graph.edges[0].a}|${graph.edges[0].b}`);
+    const only = edge(graph, 'sarah', 'jake');
+    expect(only.rows).toHaveLength(2);
+    expect(only.a < only.b).toBe(true);
+    expect(only.key).toBe(`${only.a}|${only.b}`);
   });
 
   it('lists neighbors both ways', () => {
