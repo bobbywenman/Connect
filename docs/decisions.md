@@ -151,3 +151,12 @@ Contacts are imported into one chosen network. A contact needs a first name (com
 - **People with nothing to ask about** are left out of the deck, and the preview says how many and how to include them.
 - **Unlock:** study opens once the account has 3 people besides You and 1 relationship, counted across all networks.
 - **Writes:** session and result ids are made on the device, and every write goes into a queue in device storage before it is sent (`features/study/queue.ts`). Writes are idempotent (insert-or-ignore by id; `ended_at` is only set when empty), so a dropped connection or a killed app never loses or doubles a session. `deck_params` stores the source plus the deck title.
+
+## D-21 · Ending a study session and studying again (KT-23, KT-24)
+
+**Decided:** 2026-12-08 by engineering (the product owner can revisit)
+
+- **Quit** mid-deck asks first ("Stop studying? Your answers so far are saved."), sets `ended_at` and goes back to where study started, without the summary. Swipe back is off on the flashcards and the summary so a session is not left by accident.
+- **Study again** is a new `study_sessions` row with the same source and title, holding only the cards rated Sort of or Didn't know, reshuffled. It is hidden when every card was rated Knew it.
+- **Done** goes back to where study started (the network, the Study tab, New this month or the event).
+- Rating buttons show a mark and a word as well as their color (green, amber, red), so color is never the only signal.

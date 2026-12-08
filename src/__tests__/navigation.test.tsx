@@ -82,7 +82,7 @@ describe('navigation shell', () => {
       ['person detail (deep link path)', '/person/123', 'Person not found'],
       ['relationship new (no person)', '/relationship/new', 'Pick a person first'],
       ['study session (none active)', '/study/session', 'No study session'],
-      ['study complete', '/study/complete', 'Study complete'],
+      ['study complete (none active)', '/study/complete', 'No study session'],
       ['event detail', '/event/9', 'Loading…'],
       ['onboarding', '/onboarding', 'Onboarding'],
     ];
