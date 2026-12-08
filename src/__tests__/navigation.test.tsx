@@ -98,6 +98,18 @@ describe('navigation shell', () => {
       expect(r.getPathname()).toBe(url);
     });
 
+    it('study history: /study/history opens the history screen', async () => {
+      const r = await renderAt('/study/history');
+      await waitFor(() =>
+        expect(
+          screen.queryByLabelText('Loading study history') ??
+            screen.queryByText('No sessions yet') ??
+            screen.queryByText("Couldn't load your history"),
+        ).toBeTruthy(),
+      );
+      expect(r.getPathname()).toBe('/study/history');
+    });
+
     it('network detail: /network/7 renders the people list', async () => {
       const r = await renderAt('/network/7');
       await waitFor(() => expect(screen.getByTestId('network-color-bar')).toBeTruthy());

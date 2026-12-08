@@ -6,10 +6,11 @@ import { deviceStorage } from '@/lib/secureStorage';
 import { queryKeys } from '@/lib/queryKeys';
 import { useSession } from '@/store/session';
 
-import { getStudyData, writeOps } from './api';
+import { getPersonStudyResults, getStudyData, listStudyHistory, writeOps } from './api';
 import type { DeckSource, StudyCard } from './deck';
 import type { Rating } from './queue';
 import { createStudyQueue, newId } from './queue';
+import { personStudyStats, summarizeSessions } from './history';
 import { responseTime } from './session';
 import { useStudyStore } from './store';
 
@@ -120,4 +121,25 @@ export function useEndStudySession() {
     },
     [userId],
   );
+}
+
+/** Past sessions, newest first, summarized (KT-26). Refetched on every visit. */
+export function useStudyHistory() {
+  return useQuery({
+    queryKey: queryKeys.study.history,
+    queryFn: listStudyHistory,
+    select: summarizeSessions,
+    refetchOnMount: 'always',
+  });
+}
+
+/** When a person was last studied and how their ratings are going (KT-26). */
+export function usePersonStudyStats(personId: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.study.person(personId ?? ''),
+    queryFn: () => getPersonStudyResults(personId as string),
+    select: personStudyStats,
+    enabled: !!personId,
+    refetchOnMount: 'always',
+  });
 }

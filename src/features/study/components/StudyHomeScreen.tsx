@@ -133,6 +133,13 @@ export function StudyHomeScreen() {
           </View>
         </View>
       ) : null}
+
+      <Button
+        label="Study history"
+        variant="secondary"
+        onPress={() => router.push('/study/history')}
+        style={styles.history}
+      />
     </Screen>
   );
 }
@@ -189,4 +196,5 @@ const styles = StyleSheet.create({
   },
   tagText: { fontSize: fontSizes.base, color: colors.text },
   pressed: { opacity: 0.7 },
+  history: { marginTop: spacing.xl },
 });

@@ -3,6 +3,7 @@ import type { RelationshipRow } from '@/features/relationships';
 import { supabase } from '@/lib/supabase';
 
 import type { StudyData, StudyPerson } from './deck';
+import type { PersonResult, SessionHistoryRow } from './history';
 import type { PendingOp, StudyResultRow, StudySessionRow } from './queue';
 
 const PERSON_COLUMNS =
@@ -87,4 +88,42 @@ export async function writeOps(ops: readonly PendingOp[]): Promise<void> {
     }
   }
   await flushBatches();
+}
+
+/** How many past sessions the history screen lists. */
+export const HISTORY_LIMIT = 100;
+
+/**
+ * The latest study sessions with each one's ratings embedded (one query), newest first.
+ * Sessions still waiting in the device queue show up once they are sent.
+ */
+export async function listStudyHistory(): Promise<SessionHistoryRow[]> {
+  const { data, error } = await supabase
+    .from('study_sessions')
+    .select('id, deck_type, deck_params, started_at, results:study_results(result)')
+    .order('started_at', { ascending: false })
+    .limit(HISTORY_LIMIT);
+  if (error) throw error;
+  return (data ?? []).map((row) => ({ ...row, results: row.results ?? [] }));
+}
+
+/** How many of a person's latest ratings are read for their progress. */
+export const PERSON_RESULTS_LIMIT = 50;
+
+/**
+ * A person's latest ratings. Each is dated by its session's start, which is when they studied
+ * (a result's own `created_at` is when it reached the server, later if it waited offline).
+ */
+export async function getPersonStudyResults(personId: string): Promise<PersonResult[]> {
+  const { data, error } = await supabase
+    .from('study_results')
+    .select('result, created_at, session:study_sessions(started_at)')
+    .eq('person_id', personId)
+    .order('created_at', { ascending: false })
+    .limit(PERSON_RESULTS_LIMIT);
+  if (error) throw error;
+  return (data ?? []).map((r) => ({
+    result: r.result,
+    created_at: r.session?.started_at ?? r.created_at,
+  }));
 }

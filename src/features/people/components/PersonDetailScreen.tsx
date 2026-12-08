@@ -16,6 +16,7 @@ import {
 import { colors, fontSizes, fontWeights, minTapTarget, radii, spacing } from '@/constants';
 import { resolveNetworkColor } from '@/features/networks/colors';
 import { displayName } from '@/features/relationships';
+import { PersonStudyStats } from '@/features/study/components/PersonStudyStats';
 
 import type { DetailNetwork, PersonConnection, PersonDetail } from '../api';
 import { daysUntilNext, formatCalendarDate, formatDaysUntil } from '../dates';
@@ -297,6 +298,12 @@ function Loaded({
                 }
               />
             ))}
+          </Section>
+        ) : null}
+
+        {!person.is_self ? (
+          <Section title="Study">
+            <PersonStudyStats personId={person.id} />
           </Section>
         ) : null}
       </ScrollView>

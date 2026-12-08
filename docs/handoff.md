@@ -16,28 +16,29 @@ For the next Claude session, running on the developer's Mac. Read this first, th
 
 ### Done (merged, issues closed)
 
-| Ticket              | What it gives you                                                                                                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| KT-01..06 (M0)      | Expo SDK 58 app, CI, design system, Expo Router nav + auth gate, Supabase schema/RLS/storage/seed, data layer (supabase-js, TanStack Query, zustand)                                      |
-| KT-07, KT-08        | Email sign up / log in / sign out; forgot + reset password (PKCE, `knowthem://reset-password`)                                                                                            |
-| KT-11               | "Me" self person, Settings → My profile                                                                                                                                                   |
-| KT-12, KT-13        | Home network list (color cards, counts); create/edit/delete networks                                                                                                                      |
-| KT-14, KT-15        | Person form (progressive sections, many networks per person); profile photos (camera/library, private bucket, signed URLs)                                                                |
-| KT-16               | People list per network (A–Z, You pinned, instant search, tag/relationship filters, FlashList)                                                                                            |
-| KT-17, KT-18        | Person detail screen; archive / restore / delete / remove from network; "Show archived"                                                                                                   |
-| KT-19               | Relationship type catalog, inverse rules, label helpers, saved custom labels                                                                                                              |
-| KT-27               | Global search (`search_people` SQL function, ~30 ms at 500 people)                                                                                                                        |
-| KT-29, KT-30 part 1 | Events list/detail/form; attendee picker                                                                                                                                                  |
-| KT-33               | Duplicate detection (warning on save, Settings → Possible duplicates)                                                                                                                     |
-| KT-36, KT-37        | Birthday/anniversary local reminders; Settings → Notifications (lead time, hour, toggles)                                                                                                 |
-| KT-20, KT-21        | Add-relationship 3-step flow (from person detail, or long-press a row in the people list); badge menu to change/remove                                                                    |
-| KT-35               | Graph view: List / Graph switch per network, tap to center and hop, double-tap / long-press / View profile opens (D-18)                                                                   |
-| KT-28               | "New this month" strip on the Networks home and a see-all screen (`people/new-this-month`) with "Study these" (merged 2026-12-08)                                                         |
-| KT-22               | Study deck builder: Study tab, deck preview (`study/deck`), pure deck generation, offline-safe session queue (D-20) (merged 2026-12-08)                                                   |
-| KT-23               | Flashcards (`study/session`): Reanimated flip, Reveal/tap, Knew it / Sort of / Didn't know, results queued offline-safe, Quit with confirm (merged 2026-12-08)                            |
-| KT-24               | Session complete (`study/complete`): counts per rating with a bar, % knew, Study again with only Sort of / Didn't know cards, Done back to where study started (D-21) (merged 2026-12-08) |
-| KT-30 pt 2          | Event study deck: "Study for this event" opens the deck preview with only that event's attendees (merged 2026-12-08)                                                                      |
-| KT-31               | Import from phone contacts (`src/features/import/`): explain, permission, search and pick, choose network, duplicate check, summary (merged 2026-12-08; needs a device check)             |
+| Ticket              | What it gives you                                                                                                                                                                                              |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| KT-01..06 (M0)      | Expo SDK 58 app, CI, design system, Expo Router nav + auth gate, Supabase schema/RLS/storage/seed, data layer (supabase-js, TanStack Query, zustand)                                                           |
+| KT-07, KT-08        | Email sign up / log in / sign out; forgot + reset password (PKCE, `knowthem://reset-password`)                                                                                                                 |
+| KT-11               | "Me" self person, Settings → My profile                                                                                                                                                                        |
+| KT-12, KT-13        | Home network list (color cards, counts); create/edit/delete networks                                                                                                                                           |
+| KT-14, KT-15        | Person form (progressive sections, many networks per person); profile photos (camera/library, private bucket, signed URLs)                                                                                     |
+| KT-16               | People list per network (A–Z, You pinned, instant search, tag/relationship filters, FlashList)                                                                                                                 |
+| KT-17, KT-18        | Person detail screen; archive / restore / delete / remove from network; "Show archived"                                                                                                                        |
+| KT-19               | Relationship type catalog, inverse rules, label helpers, saved custom labels                                                                                                                                   |
+| KT-27               | Global search (`search_people` SQL function, ~30 ms at 500 people)                                                                                                                                             |
+| KT-29, KT-30 part 1 | Events list/detail/form; attendee picker                                                                                                                                                                       |
+| KT-33               | Duplicate detection (warning on save, Settings → Possible duplicates)                                                                                                                                          |
+| KT-36, KT-37        | Birthday/anniversary local reminders; Settings → Notifications (lead time, hour, toggles)                                                                                                                      |
+| KT-20, KT-21        | Add-relationship 3-step flow (from person detail, or long-press a row in the people list); badge menu to change/remove                                                                                         |
+| KT-35               | Graph view: List / Graph switch per network, tap to center and hop, double-tap / long-press / View profile opens (D-18)                                                                                        |
+| KT-28               | "New this month" strip on the Networks home and a see-all screen (`people/new-this-month`) with "Study these" (merged 2026-12-08)                                                                              |
+| KT-22               | Study deck builder: Study tab, deck preview (`study/deck`), pure deck generation, offline-safe session queue (D-20) (merged 2026-12-08)                                                                        |
+| KT-23               | Flashcards (`study/session`): Reanimated flip, Reveal/tap, Knew it / Sort of / Didn't know, results queued offline-safe, Quit with confirm (merged 2026-12-08)                                                 |
+| KT-24               | Session complete (`study/complete`): counts per rating with a bar, % knew, Study again with only Sort of / Didn't know cards, Done back to where study started (D-21) (merged 2026-12-08)                      |
+| KT-30 pt 2          | Event study deck: "Study for this event" opens the deck preview with only that event's attendees (merged 2026-12-08)                                                                                           |
+| KT-26               | Study history (`study/history`, from the Study tab): past sessions newest first with cards and % knew; person detail "Study" section with last reviewed, latest ratings and a trend (D-22) (merged 2026-12-08) |
+| KT-31               | Import from phone contacts (`src/features/import/`): explain, permission, search and pick, choose network, duplicate check, summary (merged 2026-12-08; needs a device check)                                  |
 
 ### In progress
 
@@ -47,7 +48,7 @@ Nothing. The two WIP branches (`kt-28-new-this-month`, `kt-31-contacts-import`) 
 
 1. **Hosted Supabase setup** (needed before testing on a phone against the real backend), see "Phone testing" below.
 2. **Device test pass** of current `main`; fix bugs (list of things never checked on a device is below).
-3. **Study mode**: KT-22 deck builder (#26) → KT-23 flashcards with Reanimated flip (#29) → KT-24 session complete (#27). Then **KT-30 part 2** (event-scoped deck, #34), **KT-26** study history (#30).
+3. **Study mode** is done (KT-22, 23, 24, 26, 30 part 2, merged 2026-12-08). Needs the device pass below.
 4. **KT-25 onboarding** (#28): reuses PersonForm, the relationship flow and the study deck.
 5. **KT-09 Google** (#13) and **KT-10 Apple** sign-in (#14): blocked on the user creating a Google Cloud OAuth client and a paid Apple Developer account. Ask before starting.
 6. M2 remainder: KT-32 LinkedIn CSV (#36), KT-34 merge profiles (#38; a `/merge?a=&b=` placeholder route exists), KT-35 graph view (#39).
@@ -96,6 +97,7 @@ Bundle ID is `com.bobbywenman.knowthem` (set in `app.json`). Ask the user before
 ### Never verified on a real device (test these)
 
 - Contacts import (KT-31): the permission prompt and the Settings path after a denial, iOS 18 limited access ("Share more"), scrolling and selecting with ~500 contacts, Android birthdays, photo import.
+- Study mode (KT-22–26, KT-30): the card flip at 60 fps and that the front and back never show together on iOS; Reveal, tap to flip and the rating buttons with VoiceOver; Quit and Done landing back where study started (network, Study tab, New this month, event); a session studied offline (airplane mode) appearing in Study history once back online; swipe back disabled on the flashcards and summary.
 - Graph view (KT-35): pan/pinch smoothness with ~100 people, double-tap vs single tap, long-press, hop animation, VoiceOver node actions ("Open profile"), names at large Dynamic Type.
 
 - Session restore after a cold app restart (SecureStore chunked storage); token refresh on foreground.
