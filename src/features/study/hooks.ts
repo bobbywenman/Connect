@@ -1,0 +1,69 @@
+import { useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect } from 'react';
+import { AppState } from 'react-native';
+
+import { deviceStorage } from '@/lib/secureStorage';
+import { queryKeys } from '@/lib/queryKeys';
+import { useSession } from '@/store/session';
+
+import { getStudyData, writeOps } from './api';
+import type { DeckSource, StudyCard } from './deck';
+import { createStudyQueue, newId } from './queue';
+import { useStudyStore } from './store';
+
+/** The app-wide study write queue: device storage first, then Supabase. */
+export const studyQueue = createStudyQueue({ storage: deviceStorage, write: writeOps });
+
+/** Everyone not archived plus relationships. Always refetched on mount so a deck is current. */
+export function useStudyData() {
+  return useQuery({
+    queryKey: queryKeys.study.data,
+    queryFn: getStudyData,
+    refetchOnMount: 'always',
+  });
+}
+
+/** Sends any queued study writes now and whenever the app comes back to the foreground. */
+export function useStudySync() {
+  const userId = useSession((s) => s.userId);
+  useEffect(() => {
+    if (!userId) return;
+    void studyQueue.flush(userId);
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void studyQueue.flush(userId);
+    });
+    return () => sub.remove();
+  }, [userId]);
+}
+
+export interface StartSessionInput {
+  source: DeckSource;
+  title: string;
+  cards: StudyCard[];
+  now?: Date;
+}
+
+/**
+ * Starts a session: queues the `study_sessions` row (sent at once when online, later
+ * otherwise) and puts the deck in the study store. Returns the new session id.
+ */
+export function useStartStudySession() {
+  const userId = useSession((s) => s.userId);
+  const start = useStudyStore((s) => s.start);
+  return useCallback(
+    async ({ source, title, cards, now = new Date() }: StartSessionInput) => {
+      if (!userId) throw new Error('Not signed in');
+      const id = newId();
+      const startedAt = now.toISOString();
+      start({ id, source, title, cards, startedAt });
+      await studyQueue.enqueue(userId, [
+        {
+          kind: 'session',
+          row: { id, deck_type: source.type, deck_params: { ...source, title }, started_at: startedAt },
+        },
+      ]);
+      return id;
+    },
+    [start, userId],
+  );
+}

@@ -1,5 +1,5 @@
-import { ScreenPlaceholder } from '@/features/navigation/ScreenPlaceholder';
+import { StudyHomeScreen } from '@/features/study/components/StudyHomeScreen';
 
 export default function StudyScreen() {
-  return <ScreenPlaceholder title="Study" />;
+  return <StudyHomeScreen />;
 }

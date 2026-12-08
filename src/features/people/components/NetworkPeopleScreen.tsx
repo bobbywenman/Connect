@@ -293,7 +293,7 @@ export function StudyHeaderButton({ networkId }: { networkId: string }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Study this network"
-      onPress={() => router.push({ pathname: '/study/session', params: { networkId } })}
+      onPress={() => router.push({ pathname: '/study/deck', params: { networkId } })}
       style={styles.study}
     >
       <Ionicons name="school-outline" size={20} color={colors.primary} />
