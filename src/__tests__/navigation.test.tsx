@@ -3,6 +3,7 @@ import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testi
 import { createFakePeople } from '@/test-utils/fakePeople';
 import { fakeSupabase } from '@/test-utils/fakeSupabase';
 import { resetSession } from '@/store/session';
+import { useUiPrefs } from '@/store/uiPrefs';
 
 const APP_DIR = 'src/app';
 
@@ -68,6 +69,7 @@ describe('navigation shell', () => {
   describe('signed in', () => {
     beforeEach(() => {
       fakeSupabase.setStoredSession(true);
+      useUiPrefs.setState({ networkView: {} });
     });
 
     const cases: [string, string, string][] = [
@@ -78,7 +80,7 @@ describe('navigation shell', () => {
       ['tab: events', '/events', 'Events'],
       ['tab: settings', '/settings', 'Settings'],
       ['person detail (deep link path)', '/person/123', 'Person not found'],
-      ['relationship new', '/relationship/new', 'New relationship'],
+      ['relationship new (no person)', '/relationship/new', 'Pick a person first'],
       ['study session', '/study/session', 'Study session'],
       ['study complete', '/study/complete', 'Study complete'],
       ['event detail', '/event/9', 'Loading…'],
@@ -100,6 +102,23 @@ describe('navigation shell', () => {
       const r = await renderAt('/network/7');
       await waitFor(() => expect(screen.getByTestId('network-color-bar')).toBeTruthy());
       expect(r.getPathname()).toBe('/network/7');
+    });
+
+    it('network detail: switching to Graph shows the graph and remembers it', async () => {
+      await renderAt('/network/7');
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Graph' })).toBeTruthy());
+      expect(screen.getByRole('button', { name: 'List' })).toBeSelected();
+      await fireEvent.press(screen.getByRole('button', { name: 'Graph' }));
+      await waitFor(() => expect(screen.queryByTestId('network-color-bar')).toBeNull());
+      expect(screen.getByRole('button', { name: 'Graph' })).toBeSelected();
+      expect(useUiPrefs.getState().networkView['7']).toBe('graph');
+    });
+
+    it('network detail: opens on the remembered view', async () => {
+      useUiPrefs.getState().setNetworkView('7', 'graph');
+      await renderAt('/network/7');
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Graph' })).toBeSelected());
+      expect(screen.queryByTestId('network-color-bar')).toBeNull();
     });
 
     it('resolves the knowthem:// deep link to the person route', async () => {
