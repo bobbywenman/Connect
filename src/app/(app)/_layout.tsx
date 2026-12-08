@@ -21,6 +21,7 @@ export default function AppLayout() {
       />
       <Stack.Screen name="import/contacts" options={{ title: 'Import contacts' }} />
       <Stack.Screen name="study/deck" options={{ title: 'Study' }} />
+      <Stack.Screen name="study/history" options={{ title: 'Study history' }} />
       <Stack.Screen
         name="study/session"
         options={{ title: 'Study session', headerShown: false, gestureEnabled: false }}

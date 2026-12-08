@@ -1,6 +1,15 @@
 import { supabase } from '@/lib/supabase';
 
-import { endSession, getStudyData, saveResults, saveSessions, writeOps } from './api';
+import {
+  endSession,
+  getPersonStudyResults,
+  getStudyData,
+  HISTORY_LIMIT,
+  listStudyHistory,
+  saveResults,
+  saveSessions,
+  writeOps,
+} from './api';
 import type { PendingOp } from './queue';
 
 const from = supabase.from as unknown as jest.Mock;
@@ -144,5 +153,61 @@ describe('writes', () => {
         { kind: 'session', row: { id: 's1', deck_type: 'all', deck_params: {}, started_at: 't' } },
       ]),
     ).rejects.toBe(failure);
+  });
+});
+
+describe('listStudyHistory', () => {
+  it('reads the latest sessions with their ratings, newest first', async () => {
+    const limit = jest.fn(async () => ({
+      data: [{ id: 's1', deck_type: 'all', deck_params: {}, started_at: 't', results: null }],
+      error: null,
+    }));
+    const order = jest.fn(() => ({ limit }));
+    const select = jest.fn(() => ({ order }));
+    from.mockReturnValue({ select });
+
+    const rows = await listStudyHistory();
+
+    expect(from).toHaveBeenCalledWith('study_sessions');
+    expect(select).toHaveBeenCalledWith(
+      'id, deck_type, deck_params, started_at, results:study_results(result)',
+    );
+    expect(order).toHaveBeenCalledWith('started_at', { ascending: false });
+    expect(limit).toHaveBeenCalledWith(HISTORY_LIMIT);
+    expect(rows).toEqual([
+      { id: 's1', deck_type: 'all', deck_params: {}, started_at: 't', results: [] },
+    ]);
+  });
+
+  it('throws on errors', async () => {
+    const failure = new Error('boom');
+    from.mockReturnValue({
+      select: () => ({ order: () => ({ limit: async () => ({ data: null, error: failure }) }) }),
+    });
+    await expect(listStudyHistory()).rejects.toBe(failure);
+  });
+});
+
+describe('getPersonStudyResults', () => {
+  it("dates each rating by its session's start", async () => {
+    const limit = jest.fn(async () => ({
+      data: [
+        { result: 'knew', created_at: 'late', session: { started_at: 'studied' } },
+        { result: 'didnt', created_at: 'own', session: null },
+      ],
+      error: null,
+    }));
+    const order = jest.fn(() => ({ limit }));
+    const eq = jest.fn(() => ({ order }));
+    from.mockReturnValue({ select: jest.fn(() => ({ eq })) });
+
+    const results = await getPersonStudyResults('ann');
+
+    expect(from).toHaveBeenCalledWith('study_results');
+    expect(eq).toHaveBeenCalledWith('person_id', 'ann');
+    expect(results).toEqual([
+      { result: 'knew', created_at: 'studied' },
+      { result: 'didnt', created_at: 'own' },
+    ]);
   });
 });

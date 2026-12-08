@@ -160,3 +160,10 @@ Contacts are imported into one chosen network. A contact needs a first name (com
 - **Study again** is a new `study_sessions` row with the same source and title, holding only the cards rated Sort of or Didn't know, reshuffled. It is hidden when every card was rated Knew it.
 - **Done** goes back to where study started (the network, the Study tab, New this month or the event).
 - Rating buttons show a mark and a word as well as their color (green, amber, red), so color is never the only signal.
+
+## D-22 · Study history and a person's progress (KT-26)
+
+**Decided:** 2026-12-08 by engineering (the product owner can revisit)
+
+- **History** lists the latest 100 sessions, newest first: deck name, date, cards rated and % rated Knew it. A session quit before any rating shows "No cards rated". Sessions still waiting in the device queue appear once they are sent.
+- **Person detail** gets a "Study" section (not on You): "Last reviewed 3 days ago" (by the day the session started, not when the result reached the server), the latest 6 ratings as marks oldest first, and a trend once there are at least 4 ratings: Knew it counts 2, Sort of 1, Didn't know 0; if the newer half averages half a point or more above the older half it is "Getting better", that much below is "Slipping", otherwise "Holding steady". "Not studied yet" when there are no ratings.

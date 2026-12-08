@@ -134,4 +134,11 @@ describe('StudyHomeScreen', () => {
     await fireEvent.press(screen.getByLabelText('Study Everyone, 3 people'));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/study/deck', params: {} });
   });
+
+  it('opens the study history', async () => {
+    state(unlocked);
+    await render(<StudyHomeScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Study history' }));
+    expect(mockPush).toHaveBeenLastCalledWith('/study/history');
+  });
 });

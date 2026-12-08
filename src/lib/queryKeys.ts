@@ -16,6 +16,8 @@
  *   ['customRelationshipTypes']        the user's custom relationship labels
  *   ['reminderPermission']             the system notification permission (KT-37)
  *   ['persons', 'study']               people + relationships for study decks (refreshed with any ['persons'] invalidation)
+ *   ['studyHistory']                   past study sessions with their ratings (KT-26)
+ *   ['studyHistory', 'person', id]     one person's latest ratings (KT-26)
  *
  * Always build keys with this module so they stay consistent.
  */
@@ -59,6 +61,10 @@ export const queryKeys = {
   study: {
     /** Everyone not archived plus relationships, for deck building; under 'persons' so it refreshes with them. */
     data: ['persons', 'study'] as const,
+    /** Past sessions, newest first, with their ratings. */
+    history: ['studyHistory'] as const,
+    /** One person's latest ratings; under `history` so both refresh together. */
+    person: (id: string) => ['studyHistory', 'person', id] as const,
   },
   /** Global search results for a normalized query. */
   search: (query: string) => ['search', query] as const,
