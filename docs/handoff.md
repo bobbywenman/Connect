@@ -27,7 +27,7 @@ For the next Claude session, running on the developer's Mac. Read this first, th
 | KT-17, KT-18        | Person detail screen; archive / restore / delete / remove from network; "Show archived"                                                                                                   |
 | KT-19               | Relationship type catalog, inverse rules, label helpers, saved custom labels                                                                                                              |
 | KT-27               | Global search (`search_people` SQL function, ~30 ms at 500 people)                                                                                                                        |
-| KT-29, KT-30 part 1 | Events list/detail/form; attendee picker. **#34 stays open** for part 2                                                                                                                   |
+| KT-29, KT-30 part 1 | Events list/detail/form; attendee picker                                                                                                                                                  |
 | KT-33               | Duplicate detection (warning on save, Settings → Possible duplicates)                                                                                                                     |
 | KT-36, KT-37        | Birthday/anniversary local reminders; Settings → Notifications (lead time, hour, toggles)                                                                                                 |
 | KT-20, KT-21        | Add-relationship 3-step flow (from person detail, or long-press a row in the people list); badge menu to change/remove                                                                    |
@@ -36,6 +36,7 @@ For the next Claude session, running on the developer's Mac. Read this first, th
 | KT-22               | Study deck builder: Study tab, deck preview (`study/deck`), pure deck generation, offline-safe session queue (D-20) (merged 2026-12-08)                                                   |
 | KT-23               | Flashcards (`study/session`): Reanimated flip, Reveal/tap, Knew it / Sort of / Didn't know, results queued offline-safe, Quit with confirm (merged 2026-12-08)                            |
 | KT-24               | Session complete (`study/complete`): counts per rating with a bar, % knew, Study again with only Sort of / Didn't know cards, Done back to where study started (D-21) (merged 2026-12-08) |
+| KT-30 pt 2          | Event study deck: "Study for this event" opens the deck preview with only that event's attendees (merged 2026-12-08)                                                                      |
 | KT-31               | Import from phone contacts (`src/features/import/`): explain, permission, search and pick, choose network, duplicate check, summary (merged 2026-12-08; needs a device check)             |
 
 ### In progress

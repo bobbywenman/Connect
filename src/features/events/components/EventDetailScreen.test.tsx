@@ -151,7 +151,7 @@ describe('EventDetailScreen', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Study for this event' }));
     expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/study/session',
+      pathname: '/study/deck',
       params: { eventId: 'e1' },
     });
   });

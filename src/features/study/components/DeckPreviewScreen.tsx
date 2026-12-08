@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, Button, EmptyState, Screen } from '@/components';
 import { colors, fontSizes, fontWeights, spacing } from '@/constants';
+import { useEvent } from '@/features/events/hooks';
 import { useNetwork } from '@/features/networks/hooks';
 import { usePhotoUrls } from '@/features/people/photoHooks';
 
@@ -25,13 +26,19 @@ export function DeckPreviewScreen() {
   const source = useMemo(() => parseDeckParams(params), [params]);
   const { data, isPending, isError, refetch, isRefetching } = useStudyData();
   const { data: network } = useNetwork(source.type === 'network' ? source.networkId : undefined);
+  const event = useEvent(source.type === 'event' ? source.eventId : undefined);
   const startSession = useStartStudySession();
   const [starting, setStarting] = useState(false);
 
-  const title = deckTitle(source, { network: network?.name });
+  const title = deckTitle(source, { network: network?.name, event: event.data?.name });
+  // An event deck holds only that event's attendees (KT-30).
+  const eventAttendeeIds = useMemo(
+    () => event.data?.attendees.map((a) => a.id) ?? [],
+    [event.data],
+  );
   const deck = useMemo(
-    () => (data ? buildDeck(source, data, { now: new Date() }) : null),
-    [data, source],
+    () => (data ? buildDeck(source, data, { now: new Date(), eventAttendeeIds }) : null),
+    [data, source, eventAttendeeIds],
   );
 
   const start = async () => {
@@ -39,7 +46,7 @@ export function DeckPreviewScreen() {
     setStarting(true);
     try {
       // Shuffle afresh at Start, so every session has its own order.
-      const fresh = buildDeck(source, data, { now: new Date() });
+      const fresh = buildDeck(source, data, { now: new Date(), eventAttendeeIds });
       if (fresh.cards.length === 0) return;
       await startSession({ source, title, cards: fresh.cards });
       router.replace('/study/session');
@@ -48,7 +55,8 @@ export function DeckPreviewScreen() {
     }
   };
 
-  if (isPending) {
+  const eventPending = source.type === 'event' && event.isPending;
+  if (isPending || eventPending) {
     return (
       <Screen>
         <View style={styles.centered} accessibilityLabel="Loading deck">
@@ -57,7 +65,7 @@ export function DeckPreviewScreen() {
       </Screen>
     );
   }
-  if (isError || !data || !deck) {
+  if (isError || event.isError || !data || !deck) {
     return (
       <Screen>
         <View style={styles.centered}>
@@ -65,7 +73,14 @@ export function DeckPreviewScreen() {
             Couldn&apos;t build this deck
           </Text>
           <Text style={styles.muted}>Check your connection and try again.</Text>
-          <Button label="Retry" onPress={() => void refetch()} isLoading={isRefetching} />
+          <Button
+            label="Retry"
+            onPress={() => {
+              void refetch();
+              if (event.isError) void event.refetch();
+            }}
+            isLoading={isRefetching || event.isRefetching}
+          />
         </View>
       </Screen>
     );

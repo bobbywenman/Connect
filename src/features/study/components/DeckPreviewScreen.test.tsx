@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
+import { useEvent } from '@/features/events/hooks';
 import { useNetwork } from '@/features/networks/hooks';
 import { usePhotoUrls } from '@/features/people/photoHooks';
 
@@ -15,6 +16,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('../hooks', () => ({ useStudyData: jest.fn(), useStartStudySession: jest.fn() }));
 jest.mock('@/features/networks/hooks');
+jest.mock('@/features/events/hooks');
 jest.mock('@/features/people/photoHooks');
 
 const mockUseStudyData = jest.mocked(useStudyData);
@@ -75,6 +77,11 @@ beforeEach(() => {
   jest
     .mocked(useNetwork)
     .mockReturnValue({ data: { name: 'Family' } } as unknown as ReturnType<typeof useNetwork>);
+  jest.mocked(useEvent).mockReturnValue({
+    data: undefined,
+    isPending: true,
+    isError: false,
+  } as unknown as ReturnType<typeof useEvent>);
   jest
     .mocked(usePhotoUrls)
     .mockReturnValue({ data: {} } as unknown as ReturnType<typeof usePhotoUrls>);
@@ -135,5 +142,36 @@ describe('DeckPreviewScreen', () => {
     state(undefined, { isError: true });
     await render(<DeckPreviewScreen />);
     expect(screen.getByText("Couldn't build this deck")).toBeOnTheScreen();
+  });
+
+  it('builds an event deck from only the attendees and names it after the event', async () => {
+    mockParams = { eventId: 'e1' };
+    state(data);
+    jest.mocked(useEvent).mockReturnValue({
+      data: { id: 'e1', name: 'Smith wedding', attendees: [{ id: 'ben' }, { id: 'me' }] },
+      isPending: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useEvent>);
+    await render(<DeckPreviewScreen />);
+    expect(jest.mocked(useEvent)).toHaveBeenCalledWith('e1');
+    expect(screen.getByText('Smith wedding')).toBeOnTheScreen();
+    expect(screen.getByText(/1 person in this deck · 1 card/)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Ben')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Ann')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Start studying' }));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/study/session'));
+    expect(mockStart).toHaveBeenCalledWith({
+      source: { type: 'event', eventId: 'e1' },
+      title: 'Smith wedding',
+      cards: [expect.objectContaining({ id: 'group:ben' })],
+    });
+  });
+
+  it('waits for the event before building its deck', async () => {
+    mockParams = { eventId: 'e1' };
+    state(data);
+    await render(<DeckPreviewScreen />);
+    expect(screen.getByLabelText('Loading deck')).toBeOnTheScreen();
   });
 });
