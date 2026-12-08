@@ -55,7 +55,7 @@ export function EventDetailScreen({ eventId }: { eventId: string }) {
   const hasAttendees = data.attendees.length > 0;
 
   const openPerson = (id: string) => router.push({ pathname: '/person/[id]', params: { id } });
-  const study = () => router.push({ pathname: '/study/session', params: { eventId: data.id } });
+  const study = () => router.push({ pathname: '/study/deck', params: { eventId: data.id } });
   const editAttendees = () =>
     router.push({ pathname: '/event/[id]/attendees', params: { id: data.id } });
   const edit = () => router.push({ pathname: '/event/[id]/edit', params: { id: data.id } });
