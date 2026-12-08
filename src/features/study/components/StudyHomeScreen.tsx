@@ -147,7 +147,11 @@ function Option({
   onPress: () => void;
 }) {
   return (
-    <Card onPress={onPress} accessibilityLabel={`Study ${title}, ${subtitle}`} style={styles.option}>
+    <Card
+      onPress={onPress}
+      accessibilityLabel={`Study ${title}, ${subtitle}`}
+      style={styles.option}
+    >
       <Text style={styles.optionTitle}>{title}</Text>
       <Text style={styles.muted}>{subtitle}</Text>
     </Card>

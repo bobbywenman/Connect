@@ -39,7 +39,8 @@ describe('newId', () => {
   it('makes distinct v4-shaped ids', () => {
     const ids = new Set(Array.from({ length: 50 }, newId));
     expect(ids.size).toBe(50);
-    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    for (const id of ids)
+      expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 });
 
@@ -49,7 +50,9 @@ describe('parseQueue', () => {
     expect(parseQueue('nope')).toEqual([]);
     expect(parseQueue('{"kind":"end"}')).toEqual([]);
     expect(
-      parseQueue(JSON.stringify([session, { kind: 'end' }, { kind: 'end', sessionId: 's1', endedAt: 'x' }])),
+      parseQueue(
+        JSON.stringify([session, { kind: 'end' }, { kind: 'end', sessionId: 's1', endedAt: 'x' }]),
+      ),
     ).toEqual([session, { kind: 'end', sessionId: 's1', endedAt: 'x' }]);
   });
 });
@@ -73,7 +76,10 @@ describe('createStudyQueue', () => {
 
   it('keeps everything when sending fails, and sends it on the next flush', async () => {
     const { data, storage } = memoryStorage();
-    const write = jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined);
+    const write = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue(undefined);
     const queue = createStudyQueue({ storage, write });
 
     await queue.enqueue('u1', [session]);

@@ -19,8 +19,18 @@ describe('getStudyData', () => {
     const personsSelect = jest.fn(() => ({ is }));
     const relSelect = jest.fn(async () => ({
       data: [
-        { source_person_id: 'ann', target_person_id: 'me', type: 'sibling', inverse_type: 'sibling' },
-        { source_person_id: 'ann', target_person_id: 'archived', type: 'friend', inverse_type: 'friend' },
+        {
+          source_person_id: 'ann',
+          target_person_id: 'me',
+          type: 'sibling',
+          inverse_type: 'sibling',
+        },
+        {
+          source_person_id: 'ann',
+          target_person_id: 'archived',
+          type: 'friend',
+          inverse_type: 'friend',
+        },
       ],
       error: null,
     }));
@@ -60,7 +70,10 @@ describe('writes', () => {
 
     expect(from).toHaveBeenNthCalledWith(1, 'study_sessions');
     expect(from).toHaveBeenNthCalledWith(2, 'study_results');
-    expect(upsert).toHaveBeenCalledWith(expect.any(Array), { onConflict: 'id', ignoreDuplicates: true });
+    expect(upsert).toHaveBeenCalledWith(expect.any(Array), {
+      onConflict: 'id',
+      ignoreDuplicates: true,
+    });
   });
 
   it('endSession only fills an empty ended_at', async () => {
@@ -96,7 +109,14 @@ describe('writes', () => {
     });
     const result = (id: string): PendingOp => ({
       kind: 'result',
-      row: { id, session_id: 's1', person_id: 'p', prompt_type: 'job', result: 'knew', response_time_ms: 5 },
+      row: {
+        id,
+        session_id: 's1',
+        person_id: 'p',
+        prompt_type: 'job',
+        result: 'knew',
+        response_time_ms: 5,
+      },
     });
 
     await writeOps([
@@ -106,14 +126,23 @@ describe('writes', () => {
       { kind: 'end', sessionId: 's1', endedAt: 't2' },
     ]);
 
-    expect(calls).toEqual(['study_sessions', 'upsert:1', 'study_results', 'upsert:2', 'study_sessions', 'end']);
+    expect(calls).toEqual([
+      'study_sessions',
+      'upsert:1',
+      'study_results',
+      'upsert:2',
+      'study_sessions',
+      'end',
+    ]);
   });
 
   it('stops at the first failure', async () => {
     const failure = new Error('offline');
     from.mockReturnValue({ upsert: async () => ({ error: failure }) });
     await expect(
-      writeOps([{ kind: 'session', row: { id: 's1', deck_type: 'all', deck_params: {}, started_at: 't' } }]),
+      writeOps([
+        { kind: 'session', row: { id: 's1', deck_type: 'all', deck_params: {}, started_at: 't' } },
+      ]),
     ).rejects.toBe(failure);
   });
 });

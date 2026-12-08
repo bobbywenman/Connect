@@ -59,7 +59,12 @@ export function useStartStudySession() {
       await studyQueue.enqueue(userId, [
         {
           kind: 'session',
-          row: { id, deck_type: source.type, deck_params: { ...source, title }, started_at: startedAt },
+          row: {
+            id,
+            deck_type: source.type,
+            deck_params: { ...source, title },
+            started_at: startedAt,
+          },
         },
       ]);
       return id;

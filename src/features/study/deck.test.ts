@@ -93,9 +93,21 @@ describe('selectPeople', () => {
   const data: StudyData = {
     people: [
       me,
-      person('ann', { networkIds: ['family'], tags: ['Soccer'], created_at: '2026-12-01T00:00:00Z' }),
-      person('ben', { networkIds: ['work'], tags: ['soccer '], created_at: '2026-11-08T11:59:59Z' }),
-      person('cat', { networkIds: ['family', 'work'], tags: [], created_at: '2026-11-08T12:00:00Z' }),
+      person('ann', {
+        networkIds: ['family'],
+        tags: ['Soccer'],
+        created_at: '2026-12-01T00:00:00Z',
+      }),
+      person('ben', {
+        networkIds: ['work'],
+        tags: ['soccer '],
+        created_at: '2026-11-08T11:59:59Z',
+      }),
+      person('cat', {
+        networkIds: ['family', 'work'],
+        tags: [],
+        created_at: '2026-11-08T12:00:00Z',
+      }),
     ],
     relationships: [],
     selfId: 'me',
@@ -122,9 +134,9 @@ describe('selectPeople', () => {
   });
 
   it('recent: honours an explicit start', () => {
-    expect(
-      ids(selectPeople({ type: 'recent', since: '2026-11-30T00:00:00Z' }, data, NOW)),
-    ).toEqual(['ann']);
+    expect(ids(selectPeople({ type: 'recent', since: '2026-11-30T00:00:00Z' }, data, NOW))).toEqual(
+      ['ann'],
+    );
   });
 
   it('event: only attendees, never You', () => {
@@ -156,7 +168,11 @@ describe('cardsForPerson', () => {
   it('asks how someone is related to you only with a direct relationship to You', () => {
     const ann = person('ann');
     expect(cardsForPerson(ann, [rel('ann', 'ben')], 'me')).toEqual([]);
-    const cards = cardsForPerson(ann, [rel('ann', 'me', 'sibling'), rel('me', 'ann', 'coworker')], 'me');
+    const cards = cardsForPerson(
+      ann,
+      [rel('ann', 'me', 'sibling'), rel('me', 'ann', 'coworker')],
+      'me',
+    );
     expect(cards).toHaveLength(1);
     expect(cards[0]).toMatchObject({
       prompt: 'relation_to_me',
@@ -171,12 +187,20 @@ describe('cardsForPerson', () => {
       [],
       'me',
     );
-    expect(card).toMatchObject({ prompt: 'job', question: 'What does Ann do?', answer: 'Nurse at Regions' });
+    expect(card).toMatchObject({
+      prompt: 'job',
+      question: 'What does Ann do?',
+      answer: 'Nurse at Regions',
+    });
   });
 
   it('asks which group with tags, uses the preferred name, and keeps other facts for the back', () => {
     const [card] = cardsForPerson(
-      person('ann', { preferred_name: 'Annie', tags: ['Soccer', ' ', 'Church'], job_title: 'Nurse' }),
+      person('ann', {
+        preferred_name: 'Annie',
+        tags: ['Soccer', ' ', 'Church'],
+        job_title: 'Nurse',
+      }),
       [],
       'me',
     ).filter((c) => c.prompt === 'group');
@@ -261,7 +285,10 @@ describe('buildDeck', () => {
   };
 
   it('contains only the source people, skips those with nothing to ask', () => {
-    const deck = buildDeck({ type: 'network', networkId: 'n' }, data, { now: NOW, random: seeded() });
+    const deck = buildDeck({ type: 'network', networkId: 'n' }, data, {
+      now: NOW,
+      random: seeded(),
+    });
     expect(deck.people.map((p) => p.id)).toEqual(['ann', 'ben', 'cat']);
     expect(deck.skippedPeople.map((p) => p.id)).toEqual(['dan']);
     expect(deck.cards.map((c) => c.id).sort()).toEqual(
@@ -278,7 +305,9 @@ describe('buildDeck', () => {
     const a = buildDeck({ type: 'all' }, many, { now: NOW, random: seeded(1) }).cards;
     const b = buildDeck({ type: 'all' }, many, { now: NOW, random: seeded(99) }).cards;
     expect(a.map((c) => c.id)).not.toEqual(b.map((c) => c.id));
-    expect(a.map((c) => c.id)).not.toEqual(buildCards(many.people.slice(1), [], 'me').map((c) => c.id));
+    expect(a.map((c) => c.id)).not.toEqual(
+      buildCards(many.people.slice(1), [], 'me').map((c) => c.id),
+    );
   });
 
   it('is empty when the source has nobody', () => {

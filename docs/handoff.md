@@ -33,6 +33,7 @@ For the next Claude session, running on the developer's Mac. Read this first, th
 | KT-20, KT-21        | Add-relationship 3-step flow (from person detail, or long-press a row in the people list); badge menu to change/remove                                                        |
 | KT-35               | Graph view: List / Graph switch per network, tap to center and hop, double-tap / long-press / View profile opens (D-18)                                                       |
 | KT-28               | "New this month" strip on the Networks home and a see-all screen (`people/new-this-month`) with "Study these" (merged 2026-12-08)                                             |
+| KT-22               | Study deck builder: Study tab, deck preview (`study/deck`), pure deck generation, offline-safe session queue (D-20) (merged 2026-12-08)                                       |
 | KT-31               | Import from phone contacts (`src/features/import/`): explain, permission, search and pick, choose network, duplicate check, summary (merged 2026-12-08; needs a device check) |
 
 ### In progress

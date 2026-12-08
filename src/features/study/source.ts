@@ -21,7 +21,9 @@ export function parseDeckParams(params: Record<string, RouteParam>): DeckSource 
   if (tag) return { type: 'tag', tag };
   if (first(params.deck) === 'recent') {
     const since = first(params.since);
-    return since && !Number.isNaN(Date.parse(since)) ? { type: 'recent', since } : { type: 'recent' };
+    return since && !Number.isNaN(Date.parse(since))
+      ? { type: 'recent', since }
+      : { type: 'recent' };
   }
   return { type: 'all' };
 }

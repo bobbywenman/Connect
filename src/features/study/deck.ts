@@ -36,7 +36,7 @@ export interface StudyPerson {
   photo_path: string | null;
   job_title: string | null;
   company: string | null;
-  tags: string[] | null;
+  tags: string[];
   is_self: boolean;
   created_at: string;
   /** Cache-busting version of the photo. */
@@ -86,8 +86,7 @@ export function studyLockState(data: StudyData): StudyLockState {
   const peopleCount = data.people.filter((p) => !p.is_self).length;
   const relationshipCount = data.relationships.length;
   return {
-    unlocked:
-      peopleCount >= MIN_PEOPLE_TO_STUDY && relationshipCount >= MIN_RELATIONSHIPS_TO_STUDY,
+    unlocked: peopleCount >= MIN_PEOPLE_TO_STUDY && relationshipCount >= MIN_RELATIONSHIPS_TO_STUDY,
     peopleCount,
     relationshipCount,
   };
@@ -139,7 +138,7 @@ export function selectPeople(
   }
 }
 
-function cleanTags(tags: string[] | null): string[] {
+function cleanTags(tags: readonly string[]): string[] {
   return (tags ?? []).map((t) => t.trim()).filter(Boolean);
 }
 
@@ -327,7 +326,10 @@ export function spreadByPerson(cards: readonly StudyCard[]): StudyCard[] {
 }
 
 /** Shuffle, then keep the same person from showing twice in a row where possible. */
-export function shuffleCards(cards: readonly StudyCard[], random: Random = Math.random): StudyCard[] {
+export function shuffleCards(
+  cards: readonly StudyCard[],
+  random: Random = Math.random,
+): StudyCard[] {
   return spreadByPerson(shuffle(cards, random));
 }
 

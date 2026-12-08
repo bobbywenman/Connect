@@ -52,7 +52,16 @@ function state(data: StudyData | undefined, overrides: Record<string, unknown> =
 beforeEach(() => {
   mockPush.mockClear();
   mockUseNetworks.mockReturnValue({
-    data: [{ id: 'n1', name: 'Family', type: 'family', color: 'green', description: null, personCount: 2 }],
+    data: [
+      {
+        id: 'n1',
+        name: 'Family',
+        type: 'family',
+        color: 'green',
+        description: null,
+        personCount: 2,
+      },
+    ],
   } as unknown as ReturnType<typeof useNetworks>);
 });
 
@@ -81,7 +90,11 @@ describe('StudyHomeScreen', () => {
   });
 
   it('is locked with a friendly explanation until 3 people and a relationship exist', async () => {
-    state({ people: [person('me', { is_self: true }), person('ann')], relationships: [], selfId: 'me' });
+    state({
+      people: [person('me', { is_self: true }), person('ann')],
+      relationships: [],
+      selfId: 'me',
+    });
     await render(<StudyHomeScreen />);
     expect(screen.getByText('Study unlocks soon')).toBeOnTheScreen();
     expect(screen.getByText(/Add 2 more people and one relationship/)).toBeOnTheScreen();
@@ -94,16 +107,29 @@ describe('StudyHomeScreen', () => {
 
     expect(screen.getByText('What do you want to study?')).toBeOnTheScreen();
     expect(screen.getByLabelText('Study Everyone, 3 people')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Study Recently added, 1 person in the last 30 days')).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('Study Recently added, 1 person in the last 30 days'),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByLabelText('Study Family, 2 people'));
-    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/study/deck', params: { networkId: 'n1' } });
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/study/deck',
+      params: { networkId: 'n1' },
+    });
 
     await fireEvent.press(screen.getByRole('button', { name: 'Study Soccer, 2 people' }));
-    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/study/deck', params: { tag: 'Soccer' } });
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/study/deck',
+      params: { tag: 'Soccer' },
+    });
 
-    await fireEvent.press(screen.getByLabelText('Study Recently added, 1 person in the last 30 days'));
-    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/study/deck', params: { deck: 'recent' } });
+    await fireEvent.press(
+      screen.getByLabelText('Study Recently added, 1 person in the last 30 days'),
+    );
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/study/deck',
+      params: { deck: 'recent' },
+    });
 
     await fireEvent.press(screen.getByLabelText('Study Everyone, 3 people'));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/study/deck', params: {} });
