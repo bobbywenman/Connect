@@ -283,7 +283,6 @@ export async function getPersonDetail(id: string): Promise<PersonDetail | null> 
   return { person: person.data, networks, connections };
 }
 
-/** Hide a person from lists and study decks. The self person cannot be archived (D-2). */
 export interface NewThisMonthNetwork {
   id: string;
   name: string;
@@ -322,6 +321,7 @@ export async function listNewThisMonth(now: Date = new Date()): Promise<NewThisM
   }));
 }
 
+/** Hide a person from lists and study decks. The self person cannot be archived (D-2). */
 export async function archivePerson(id: string): Promise<void> {
   const { data, error } = await supabase
     .from('persons')

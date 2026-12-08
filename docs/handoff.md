@@ -32,6 +32,7 @@ For the next Claude session, running on the developer's Mac. Read this first, th
 | KT-36, KT-37        | Birthday/anniversary local reminders; Settings → Notifications (lead time, hour, toggles)                                                            |
 | KT-20, KT-21        | Add-relationship 3-step flow (from person detail, or long-press a row in the people list); badge menu to change/remove                               |
 | KT-35               | Graph view: List / Graph switch per network, tap to center and hop, double-tap / long-press / View profile opens (D-18)                              |
+| KT-28               | "New this month" strip on the Networks home and a see-all screen (`people/new-this-month`) with "Study these" (merged 2026-12-08)                    |
 
 ### In progress (branches pushed, NOT merged; agents stopped at a usage limit)
 
@@ -39,7 +40,6 @@ Each branch ends with a `WIP` commit. Check out the branch, read the diff, finis
 
 | Branch                  | Ticket                                                           | State when stopped                                                                                                                                                              |
 | ----------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kt-28-new-this-month`  | KT-28 (#32): "New this month" home section + see-all screen      | Code + tests written; final checks not confirmed                                                                                                                                |
 | `kt-31-contacts-import` | KT-31 (#35): import from phone contacts (`src/features/import/`) | Partial: core logic files were being written; nothing verified. Design notes: keep the candidates → review → import pipeline source-agnostic so KT-32 (LinkedIn CSV) reuses it. |
 
 ## What's left (suggested order)
