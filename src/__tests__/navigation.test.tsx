@@ -81,7 +81,7 @@ describe('navigation shell', () => {
       ['tab: settings', '/settings', 'Settings'],
       ['person detail (deep link path)', '/person/123', 'Person not found'],
       ['relationship new (no person)', '/relationship/new', 'Pick a person first'],
-      ['study session', '/study/session', 'Study session'],
+      ['study session (none active)', '/study/session', 'No study session'],
       ['study complete', '/study/complete', 'Study complete'],
       ['event detail', '/event/9', 'Loading…'],
       ['onboarding', '/onboarding', 'Onboarding'],

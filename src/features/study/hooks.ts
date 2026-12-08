@@ -8,7 +8,9 @@ import { useSession } from '@/store/session';
 
 import { getStudyData, writeOps } from './api';
 import type { DeckSource, StudyCard } from './deck';
+import type { Rating } from './queue';
 import { createStudyQueue, newId } from './queue';
+import { responseTime } from './session';
 import { useStudyStore } from './store';
 
 /** The app-wide study write queue: device storage first, then Supabase. */
@@ -70,5 +72,52 @@ export function useStartStudySession() {
       return id;
     },
     [start, userId],
+  );
+}
+
+/**
+ * Rates a card: queues its `study_results` row (with the time since the card was shown)
+ * and moves the session on to the next card.
+ */
+export function useRateCard() {
+  const userId = useSession((s) => s.userId);
+  return useCallback(
+    (card: StudyCard, rating: Rating, shownAt: number, now: number = Date.now()) => {
+      const { active, index, rate } = useStudyStore.getState();
+      if (!active || active.cards[index]?.id !== card.id) return;
+      rate(card.id, rating);
+      if (!userId) return;
+      void studyQueue.enqueue(userId, [
+        {
+          kind: 'result',
+          row: {
+            id: newId(),
+            session_id: active.id,
+            person_id: card.personId,
+            prompt_type: card.prompt,
+            result: rating,
+            response_time_ms: responseTime(shownAt, now),
+          },
+        },
+      ]);
+    },
+    [userId],
+  );
+}
+
+/** Sets `ended_at` on the current session, once (on finishing the deck or quitting). */
+export function useEndStudySession() {
+  const userId = useSession((s) => s.userId);
+  return useCallback(
+    (now: Date = new Date()) => {
+      const { active, ended, markEnded } = useStudyStore.getState();
+      if (!active || ended) return;
+      markEnded();
+      if (!userId) return;
+      void studyQueue.enqueue(userId, [
+        { kind: 'end', sessionId: active.id, endedAt: now.toISOString() },
+      ]);
+    },
+    [userId],
   );
 }

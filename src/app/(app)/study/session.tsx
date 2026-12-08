@@ -1,5 +1,5 @@
-import { ScreenPlaceholder } from '@/features/navigation/ScreenPlaceholder';
+import { FlashcardScreen } from '@/features/study/components/FlashcardScreen';
 
 export default function StudySessionScreen() {
-  return <ScreenPlaceholder title="Study session" />;
+  return <FlashcardScreen />;
 }
