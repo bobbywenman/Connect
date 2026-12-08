@@ -8,7 +8,7 @@ import { colors, fontSizes, fontWeights, spacing } from '@/constants';
 
 import type { NewThisMonthPerson } from '../api';
 import { useNewThisMonth } from '../hooks';
-import { newPersonLabel } from '../newThisMonth';
+import { newPersonLabel, startOfMonth } from '../newThisMonth';
 import { usePhotoUrls } from '../photoHooks';
 import { PersonRow } from './PersonRow';
 
@@ -25,7 +25,12 @@ export function NewThisMonthScreen() {
     (id: string) => router.push({ pathname: '/person/[id]', params: { id } }),
     [router],
   );
-  const studyThese = () => router.push('/study/session?deck=recent');
+  // Study exactly this screen's people: added since the start of this month.
+  const studyThese = () =>
+    router.push({
+      pathname: '/study/deck',
+      params: { deck: 'recent', since: startOfMonth(new Date()).toISOString() },
+    });
 
   const onRefresh = async () => {
     setPulling(true);

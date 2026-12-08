@@ -15,6 +15,7 @@
  *   ['duplicates', 'dismissals']       "not duplicates" decisions
  *   ['customRelationshipTypes']        the user's custom relationship labels
  *   ['reminderPermission']             the system notification permission (KT-37)
+ *   ['persons', 'study']               people + relationships for study decks (refreshed with any ['persons'] invalidation)
  *
  * Always build keys with this module so they stay consistent.
  */
@@ -54,6 +55,10 @@ export const queryKeys = {
     full: (id: string) => ['person', id, 'full'] as const,
     /** The signed-in user's self person ("You"). */
     self: ['person', 'self'] as const,
+  },
+  study: {
+    /** Everyone not archived plus relationships, for deck building; under 'persons' so it refreshes with them. */
+    data: ['persons', 'study'] as const,
   },
   /** Global search results for a normalized query. */
   search: (query: string) => ['search', query] as const,

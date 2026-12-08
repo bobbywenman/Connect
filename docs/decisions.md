@@ -141,3 +141,13 @@ The network screen has a List | Graph switch; the graph shows everyone in the ne
 **Decided:** 2026-12-08 by engineering (the product owner can revisit)
 
 Contacts are imported into one chosen network. A contact needs a first name (company-only cards are skipped). Birthdays without a year are left out, because birthdates need a year for now, and the summary says how many. Photos are off by default ("Include photos" copies them, slower). A contact already imported (same contact id in `external_ids.contacts`) shows as "Already in KnowThem" and cannot be picked again. A possible duplicate defaults to Skip; "Import anyway" imports it. "Select all" picks only plain new rows in the current search. Birthday reminders start off for imported people. The app asks only for read access (`WRITE_CONTACTS` is blocked on Android).
+
+## D-20 · Study decks: what goes in, and offline-safe sessions (KT-22)
+
+**Decided:** 2026-12-08 by engineering (the product owner can revisit)
+
+- **Sources:** Everyone, a network, a group or tag, recently added (the last 30 days) and an event. "Study these" on New this month studies people added since the start of the month, so it matches that screen. You are never in a deck.
+- **Cards:** every person gets one card for each prompt their data supports ("Who is this?" needs a photo, "How is X related to you?" a direct relationship to You, "What does X do?" a job title, "Which group is X in?" a tag), plus one "How are X and Y related?" card per relationship between two people in the deck. There is no cap on deck size; people can stop at any time. Cards are shuffled at Start, and the same person never comes up twice in a row when another order allows it.
+- **People with nothing to ask about** are left out of the deck, and the preview says how many and how to include them.
+- **Unlock:** study opens once the account has 3 people besides You and 1 relationship, counted across all networks.
+- **Writes:** session and result ids are made on the device, and every write goes into a queue in device storage before it is sent (`features/study/queue.ts`). Writes are idempotent (insert-or-ignore by id; `ended_at` is only set when empty), so a dropped connection or a killed app never loses or doubles a session. `deck_params` stores the source plus the deck title.

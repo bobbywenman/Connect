@@ -113,6 +113,11 @@ describe('NewThisMonthScreen', () => {
     await render(<NewThisMonthScreen />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Study these' }));
-    expect(mockPush).toHaveBeenCalledWith('/study/session?deck=recent');
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/study/deck',
+      params: { deck: 'recent', since: expect.any(String) },
+    });
+    const { since } = mockPush.mock.calls[0][0].params;
+    expect(new Date(since).getDate()).toBe(1);
   });
 });

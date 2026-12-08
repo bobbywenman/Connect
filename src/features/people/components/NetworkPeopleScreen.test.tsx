@@ -276,11 +276,11 @@ describe('NetworkPeopleScreen', () => {
 });
 
 describe('StudyHeaderButton', () => {
-  it('opens the study session for the network', async () => {
+  it('opens the study deck for the network', async () => {
     await render(<StudyHeaderButton networkId="n1" />);
     await fireEvent.press(screen.getByRole('button', { name: 'Study this network' }));
     expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/study/session',
+      pathname: '/study/deck',
       params: { networkId: 'n1' },
     });
   });
