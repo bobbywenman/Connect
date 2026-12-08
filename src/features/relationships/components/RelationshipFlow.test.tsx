@@ -366,3 +366,31 @@ describe('changing an existing relationship', () => {
     expect(await screen.findByText('Relationship not found')).toBeOnTheScreen();
   });
 });
+
+describe('embedded (onClose)', () => {
+  it('reports a cancel through onClose instead of navigating', async () => {
+    const onClose = jest.fn();
+    await renderFlow({ onClose });
+    await screen.findByText('Who is Sarah connected to?');
+
+    await press('Cancel');
+
+    expect(onClose).toHaveBeenCalledWith(false);
+    expect(mockBack).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('reports a save through onClose', async () => {
+    const onClose = jest.fn();
+    await renderFlow({ targetId: 'maria', onClose });
+    await screen.findByText("Sarah is Maria's…");
+
+    await press('Cousin');
+    await screen.findByText("Sarah is Maria's cousin");
+    await press('Save');
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+    expect(mockBack).not.toHaveBeenCalled();
+    expect(people.tables.relationships).toHaveLength(1);
+  });
+});

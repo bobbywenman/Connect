@@ -58,12 +58,15 @@ describe('navigation shell', () => {
     fakeSupabase.setProfile({ onboarding_complete: false });
     const r = await renderAt('/networks');
     await waitFor(() => expect(r.getPathname()).toBe('/onboarding'));
-    await act(async () => {
-      fireEvent.press(screen.getByLabelText('Finish onboarding (dev)'));
-    });
-    // Completing onboarding does not move the user; they can now navigate freely.
-    expect(r.getPathname()).toBe('/onboarding');
-    expect(fakeSupabase.getProfile()).toEqual({ onboarding_complete: true });
+    expect(await screen.findByRole('button', { name: 'Get started' })).toBeTruthy();
+    expect(screen.getByLabelText('Step 1 of 6: Welcome')).toBeTruthy();
+  });
+
+  it('keeps unfinished users on onboarding when they deep link elsewhere', async () => {
+    fakeSupabase.setStoredSession(true);
+    fakeSupabase.setProfile({ onboarding_complete: false });
+    const r = await renderAt('/study');
+    await waitFor(() => expect(r.getPathname()).toBe('/onboarding'));
   });
 
   describe('signed in', () => {
@@ -84,7 +87,7 @@ describe('navigation shell', () => {
       ['study session (none active)', '/study/session', 'No study session'],
       ['study complete (none active)', '/study/complete', 'No study session'],
       ['event detail', '/event/9', 'Loading…'],
-      ['onboarding', '/onboarding', 'Onboarding'],
+      ['onboarding', '/onboarding', 'Get started'],
     ];
 
     it.each(cases)('%s: %s', async (_name, url, title) => {

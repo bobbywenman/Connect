@@ -38,6 +38,11 @@ export interface RelationshipFlowProps {
   targetId?: string;
   /** Set to change an existing relationship of `personId`: starts at step 2, pair fixed. */
   relationshipId?: string;
+  /**
+   * Called instead of navigating back when the flow closes, with whether a relationship was
+   * saved. Lets onboarding (KT-25) embed the flow without leaving its own screen.
+   */
+  onClose?: (saved: boolean) => void;
 }
 
 type Step = 1 | 2 | 3;
@@ -47,7 +52,12 @@ type FlowPerson = Pick<
 >;
 
 /** Add (or change) a relationship in three steps: person, type, review. */
-export function RelationshipFlow({ personId, targetId, relationshipId }: RelationshipFlowProps) {
+export function RelationshipFlow({
+  personId,
+  targetId,
+  relationshipId,
+  onClose,
+}: RelationshipFlowProps) {
   const detail = usePersonDetail(personId);
   const people = usePickablePeople();
   if (detail.isPending || (!relationshipId && people.isPending)) {
@@ -87,6 +97,7 @@ export function RelationshipFlow({ personId, targetId, relationshipId }: Relatio
       people={people.data ?? []}
       preset={preset}
       existing={existing?.relationship}
+      onClose={onClose}
     />
   );
 }
@@ -96,11 +107,13 @@ function FlowSteps({
   people,
   preset,
   existing,
+  onClose,
 }: {
   detail: PersonDetail;
   people: readonly PickablePerson[];
   preset: FlowPerson | undefined;
   existing: (RelationshipRow & { id: string }) | undefined;
+  onClose?: (saved: boolean) => void;
 }) {
   const router = useRouter();
   const { person: from, connections } = detail;
@@ -123,10 +136,11 @@ function FlowSteps({
     [from.is_self, detail.networks],
   );
 
-  const close = () =>
-    router.canGoBack()
-      ? router.back()
-      : router.replace({ pathname: '/person/[id]', params: { id: from.id } });
+  const close = (saved: boolean) => {
+    if (onClose) onClose(saved);
+    else if (router.canGoBack()) router.back();
+    else router.replace({ pathname: '/person/[id]', params: { id: from.id } });
+  };
 
   const initialChoice = existing ? choiceFromRow(existing, from.id) : undefined;
   const activeChoice = choice ?? initialChoice ?? null;
@@ -161,7 +175,7 @@ function FlowSteps({
   const back = () => {
     setSaveError(null);
     if (step > firstStep) setStep((step - 1) as Step);
-    else close();
+    else close(false);
   };
 
   const choose = (next: TypeChoice) => {
@@ -192,7 +206,7 @@ function FlowSteps({
         })
         .catch(() => undefined);
     }
-    close();
+    close(true);
   };
 
   let body;
