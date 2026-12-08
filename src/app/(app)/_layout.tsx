@@ -25,7 +25,10 @@ export default function AppLayout() {
         name="study/session"
         options={{ title: 'Study session', headerShown: false, gestureEnabled: false }}
       />
-      <Stack.Screen name="study/complete" options={{ title: 'Study complete' }} />
+      <Stack.Screen
+        name="study/complete"
+        options={{ title: 'Study complete', headerShown: false, gestureEnabled: false }}
+      />
       <Stack.Screen name="event/[id]/index" options={{ title: 'Event' }} />
       <Stack.Screen
         name="event/[id]/edit"

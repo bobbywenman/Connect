@@ -1,5 +1,5 @@
-import { ScreenPlaceholder } from '@/features/navigation/ScreenPlaceholder';
+import { SessionCompleteScreen } from '@/features/study/components/SessionCompleteScreen';
 
 export default function StudyCompleteScreen() {
-  return <ScreenPlaceholder title="Study complete" />;
+  return <SessionCompleteScreen />;
 }
