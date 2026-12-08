@@ -21,7 +21,8 @@ import { ContactRow } from './ContactRow';
 export interface ImportPickerProps {
   rows: ReviewRow[];
   selected: ReadonlySet<string>;
-  onSelectedChange: (selected: Set<string>) => void;
+  /** Gets an updater, so row callbacks stay stable and untouched rows skip re-rendering. */
+  onSelectedChange: (update: (prev: ReadonlySet<string>) => Set<string>) => void;
   networks: NetworkSummary[];
   targetNetworkId: string | undefined;
   onTargetChange: (id: string) => void;
@@ -60,12 +61,12 @@ export function ImportPicker({
   const selectable = rows.filter((r) => r.status !== 'already').length;
 
   const onToggle = useCallback(
-    (key: string) => onSelectedChange(toggleKey(selected, key)),
-    [selected, onSelectedChange],
+    (key: string) => onSelectedChange((prev) => toggleKey(prev, key)),
+    [onSelectedChange],
   );
   const onChoose = useCallback(
-    (key: string, on: boolean) => onSelectedChange(setKey(selected, key, on)),
-    [selected, onSelectedChange],
+    (key: string, on: boolean) => onSelectedChange((prev) => setKey(prev, key, on)),
+    [onSelectedChange],
   );
   const renderItem = useCallback(
     ({ item }: { item: ReviewRow }) => (
@@ -122,13 +123,13 @@ export function ImportPicker({
             label="Select all"
             variant="ghost"
             size="sm"
-            onPress={() => onSelectedChange(selectAll(selected, visible))}
+            onPress={() => onSelectedChange((prev) => selectAll(prev, visible))}
           />
           <Button
             label="Clear"
             variant="ghost"
             size="sm"
-            onPress={() => onSelectedChange(clearSelection())}
+            onPress={() => onSelectedChange(() => clearSelection())}
           />
         </View>
 
@@ -190,6 +191,7 @@ export function ImportPicker({
         <FlashList
           testID="contact-list"
           data={visible}
+          extraData={selected}
           renderItem={renderItem}
           keyExtractor={(r) => r.candidate.key}
           ItemSeparatorComponent={Separator}
