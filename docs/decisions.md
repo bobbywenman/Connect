@@ -123,3 +123,15 @@ Recent searches (last 8) are stored on the device only, in the same chunked Secu
 **Decided:** 2026-11-06 by engineering
 
 Consistent with D-10 (no change to it): reminders are one-off date-trigger local notifications for the **next** occurrence of each birthday or anniversary, not repeating triggers. iOS allows 64 pending notifications and repeating triggers cannot carry lead days or Feb 29 rules, so the app plans up to 60 soonest reminders and rebuilds the whole schedule on sign-in, every foreground and after any person change. Our notifications are recognised by `data.kind = 'knowthem-reminder'` (and IDs saved per user in device storage), never by IDs in the database. The notification permission prompt appears the first time a Remind me switch is turned on, not at launch; the app stores no permission state. The self person is never reminded.
+
+## D-17 · Reminder settings are a fixed set of choices, stored in profiles.settings (KT-37)
+
+**Decided:** 2026-11-06 by engineering
+
+Reminder settings live in `profiles.settings.reminders` (jsonb, no migration). Lead time is one of Same day, 1 day, 3 days or 1 week before; time of day is one of 8am, 9am, 12pm or 6pm. The reader still accepts any hour 0-23 and lead up to 30 days, so other values written later are not lost. Writes merge into `reminders` and keep every other settings key. The monthly "new people" summary is stored as `reminders.monthlySummary` (default off) but nothing schedules it yet; that belongs to the KT-28 follow-up. Turning a Remind me switch on asks for notification permission the first time, as D-16 says.
+
+## D-18 · Graph view: tap centers, labels read from the centered person (KT-35)
+
+**Decided:** 2026-11-07 by the product owner (interaction) and engineering (details)
+
+The network screen has a List | Graph switch; the graph shows everyone in the network (archived people never, list search and filters do not apply). **Tap** a person to center on them: their relationships turn into bold, labeled lines and everyone else fades; tap a connected person to hop to them; tap empty space to return to everyone. **Double-tap, long-press** or the **View profile** button opens the profile (a plain tap does not, which overrides the "tap opens person detail" line in the original ticket). Line labels say **what the connected person is to the centered person** ("Sarah's mother is Mom": the line to Mom reads Mother), the same direction as the profile page. Several relationships between two people share one line ("Sibling · Coworker"). The layout is computed once per data change and never moves while hopping. Networks over 100 people start centered on You and show only people within 2 relationships, with a Find person search. The List/Graph choice is remembered per network while the app runs.

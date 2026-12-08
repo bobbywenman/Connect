@@ -161,7 +161,7 @@ export function displayName(person: PersonName | undefined): string {
   return person?.preferred_name?.trim() || person?.first_name.trim() || 'Someone';
 }
 
-function possessive(name: string): string {
+export function possessive(name: string): string {
   return name.endsWith('s') ? `${name}'` : `${name}'s`;
 }
 
@@ -197,6 +197,18 @@ export function sentence(
   const viewer = displayName(names(viewerPersonId));
   const other = possessive(displayName(names(view.otherPersonId)));
   return `${viewer} is ${other} ${lowerFirst(labelFor(view))}`;
+}
+
+/** e.g. "Sarah is already Maria's cousin.", for blocking a duplicate. */
+export function duplicateSentence(
+  relationship: RelationshipRow,
+  viewerPersonId: string,
+  names: NameLookup,
+): string {
+  const view = describeFrom(relationship, viewerPersonId);
+  const viewer = displayName(names(viewerPersonId));
+  const other = possessive(displayName(names(view.otherPersonId)));
+  return `${viewer} is already ${other} ${lowerFirst(labelFor(view))}.`;
 }
 
 /**
