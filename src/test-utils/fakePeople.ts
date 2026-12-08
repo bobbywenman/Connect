@@ -33,6 +33,7 @@ export function createFakePeople() {
     filters: Filter[],
     columns: string,
     orderBy?: { column: string; ascending: boolean },
+    range?: { from: number; to: number },
   ) {
     calls.push({ table, op });
     const failure = failures.find((f) => f.table === table && f.op === op);
@@ -107,6 +108,7 @@ export function createFakePeople() {
         (a, b) => sign * String(a[column] ?? '').localeCompare(String(b[column] ?? '')),
       );
     }
+    if (range) selected = selected.slice(range.from, range.to + 1);
     if (table === 'persons' && columns.includes('network_members')) {
       // `network_members(networks(...))` embeds the network rows; plain `network_members(network_id)` does not.
       const nested = columns.includes('networks(');
@@ -135,8 +137,9 @@ export function createFakePeople() {
     let values: unknown;
     let columns = '*';
     let orderBy: { column: string; ascending: boolean } | undefined;
+    let range: { from: number; to: number } | undefined;
     const filters: Filter[] = [];
-    const run = () => execute(table, op, values, filters, columns, orderBy);
+    const run = () => execute(table, op, values, filters, columns, orderBy, range);
     const one = (required: boolean) => {
       const res = run();
       if (res.error) return res;
@@ -193,6 +196,11 @@ export function createFakePeople() {
       },
       order(column: string, options: { ascending?: boolean } = {}) {
         orderBy = { column, ascending: options.ascending ?? true };
+        return b;
+      },
+      /** Inclusive row window, like PostgREST's `range`. */
+      range(from: number, to: number) {
+        range = { from, to };
         return b;
       },
       single: async () => one(true),

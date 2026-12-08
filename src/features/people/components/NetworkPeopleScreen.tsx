@@ -165,6 +165,13 @@ export function NetworkPeopleScreen({ networkId, networkColor }: NetworkPeopleSc
           ctaLabel="Add person"
           onCtaPress={addPerson}
         />
+        {Platform.OS === 'web' ? null : (
+          <Button
+            label="Import from contacts"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/import/contacts', params: { networkId } })}
+          />
+        )}
         <ArchivedToggle value={showArchived} onChange={setShowArchived} />
       </View>
     );
