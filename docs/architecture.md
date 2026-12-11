@@ -28,7 +28,7 @@ src/
       network/[id], person/[id] (+ /edit), person/new, relationship/new (modal), me (own profile),
       study/deck, study/session, study/complete, event/[id], onboarding
   components/     Design-system components (Button, Avatar, ...). No data fetching.
-  features/       One folder per domain: networks, people, relationships, graph, study, events, import, notifications, auth
+  features/       One folder per domain: networks, people, relationships, graph, study, events, import, notifications, onboarding, auth
     <feature>/
       api.ts        Supabase calls (the only place that talks to the database)
       hooks.ts      TanStack Query hooks wrapping api.ts

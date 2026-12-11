@@ -167,3 +167,15 @@ Contacts are imported into one chosen network. A contact needs a first name (com
 
 - **History** lists the latest 100 sessions, newest first: deck name, date, cards rated and % rated Knew it. A session quit before any rating shows "No cards rated". Sessions still waiting in the device queue appear once they are sent.
 - **Person detail** gets a "Study" section (not on You): "Last reviewed 3 days ago" (by the day the session started, not when the result reached the server), the latest 6 ratings as marks oldest first, and a trend once there are at least 4 ratings: Knew it counts 2, Sort of 1, Didn't know 0; if the newer half averages half a point or more above the older half it is "Getting better", that much below is "Slipping", otherwise "Holding steady". "Not studied yet" when there are no ratings.
+
+## D-23 · Onboarding (KT-25)
+
+**Decided:** 2026-12-08 by engineering (the product owner can revisit)
+
+- **One route, six steps** (`/onboarding`, `features/onboarding/`): Welcome, Your first network, Add people, Connect them, Your network, Try study mode. The step is local state (E2-03); the person form and the relationship flow are reused full-screen over the current step and return to it.
+- **Skip** is on steps 3 to 6, so every user who finishes has a network. Back is offered from step 3 on. Skip, "Maybe later", "Go to my networks" and "Start studying" all set `profiles.onboarding_complete` and land on the Networks tab; "Start studying" then opens the deck preview for the new network. If saving the flag fails, the user stays on the step with a message.
+- **People:** the screen asks for 3, the number that unlocks study mode (D-20); Next needs at least 1. Added people come from the network's own list, not local state, so they appear in the network list and survive an app restart.
+- **Restart safety:** if the user already has a network when step 2 opens (for example the app was closed mid-onboarding), it offers "Continue with" that network, oldest first, with "Create a different network" below, instead of making a second one silently.
+- **Study step:** "Start studying" shows only when study is unlocked; otherwise the step says what is missing (D-20's message) and offers "Go to my networks".
+- **Returning users:** decided by the flag alone. Accounts created before onboarding existed keep whatever the flag says. The gate still lets a finished user open `/onboarding` by link, and finishing does not trigger a gate redirect, so the screen does its own navigation.
+- **Motion:** steps slide in horizontally (about a quarter second), and not at all with Reduce Motion on.

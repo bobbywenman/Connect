@@ -38,6 +38,7 @@ For the next Claude session, running on the developer's Mac. Read this first, th
 | KT-24               | Session complete (`study/complete`): counts per rating with a bar, % knew, Study again with only Sort of / Didn't know cards, Done back to where study started (D-21) (merged 2026-12-08)                      |
 | KT-30 pt 2          | Event study deck: "Study for this event" opens the deck preview with only that event's attendees (merged 2026-12-08)                                                                                           |
 | KT-26               | Study history (`study/history`, from the Study tab): past sessions newest first with cards and % knew; person detail "Study" section with last reviewed, latest ratings and a trend (D-22) (merged 2026-12-08) |
+| KT-25               | Onboarding (`/onboarding`): welcome, first network, add people, connect them, network preview, try study mode; progress dots, Skip on steps 3-6, sets `onboarding_complete` (D-23) (merged 2026-12-08)         |
 | KT-31               | Import from phone contacts (`src/features/import/`): explain, permission, search and pick, choose network, duplicate check, summary (merged 2026-12-08; needs a device check)                                  |
 
 ### In progress
@@ -49,7 +50,7 @@ Nothing. The two WIP branches (`kt-28-new-this-month`, `kt-31-contacts-import`) 
 1. **Hosted Supabase setup** (needed before testing on a phone against the real backend), see "Phone testing" below.
 2. **Device test pass** of current `main`; fix bugs (list of things never checked on a device is below).
 3. **Study mode** is done (KT-22, 23, 24, 26, 30 part 2, merged 2026-12-08). Needs the device pass below.
-4. **KT-25 onboarding** (#28): reuses PersonForm, the relationship flow and the study deck.
+4. **KT-25 onboarding** (#28) is done (merged 2026-12-08). Needs the device pass below.
 5. **KT-09 Google** (#13) and **KT-10 Apple** sign-in (#14): blocked on the user creating a Google Cloud OAuth client and a paid Apple Developer account. Ask before starting.
 6. M2 remainder: KT-32 LinkedIn CSV (#36), KT-34 merge profiles (#38; a `/merge?a=&b=` placeholder route exists), KT-35 graph view (#39).
 7. M3: org chart, map, polish passes, account deletion (App Store requirement), EAS/TestFlight (#42–#48).
@@ -60,7 +61,7 @@ Small cleanups noticed along the way:
 - Catalog labels read "Your niece / nephew", "Your aunt / uncle". Consider gendered or nicer wording.
 - Epic issues #2–#4 have hand-written checklists; tick them or switch to sub-issues.
 - Issue #10 (KT-06) text still says "anon key"; the project uses the publishable key.
-- Dev-only buttons to remove or keep behind `__DEV__` before release: "Use demo account (dev)" (welcome), "Finish onboarding (dev)" (onboarding placeholder until KT-25), "Test reminder in 1 minute" (Settings).
+- Dev-only buttons to remove or keep behind `__DEV__` before release: "Use demo account (dev)" (welcome), "Test reminder in 1 minute" (Settings). The "Finish onboarding (dev)" placeholder is gone (KT-25).
 - Monthly "new people" summary notification: the setting is stored (`settings.reminders.monthlySummary`) but nothing schedules it yet.
 
 ## Phone testing (the developer's main ask)
@@ -98,6 +99,7 @@ Bundle ID is `com.bobbywenman.knowthem` (set in `app.json`). Ask the user before
 
 - Contacts import (KT-31): the permission prompt and the Settings path after a denial, iOS 18 limited access ("Share more"), scrolling and selecting with ~500 contacts, Android birthdays, photo import.
 - Study mode (KT-22–26, KT-30): the card flip at 60 fps and that the front and back never show together on iOS; Reveal, tap to flip and the rating buttons with VoiceOver; Quit and Done landing back where study started (network, Study tab, New this month, event); a session studied offline (airplane mode) appearing in Study history once back online; swipe back disabled on the flashcards and summary.
+- Onboarding (KT-25): a brand-new account lands on it once and never again after Skip or finishing; the slide between steps (and none with Reduce Motion); the keyboard on the network step; adding a person and connecting them, then coming back to the right step; "Start studying" opening the new network's deck and Done returning to Networks; quitting the app mid-onboarding and reopening (it should offer "Continue with" the network).
 - Graph view (KT-35): pan/pinch smoothness with ~100 people, double-tap vs single tap, long-press, hop animation, VoiceOver node actions ("Open profile"), names at large Dynamic Type.
 
 - Session restore after a cold app restart (SecureStore chunked storage); token refresh on foreground.
