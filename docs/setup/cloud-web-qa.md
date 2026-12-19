@@ -1,6 +1,6 @@
 # Cloud web smoke test
 
-Use this runbook to resume KnowThem web QA from a fresh cloud checkout. It covers a temporary test build, not an App Store release or a deployment.
+Use this runbook to resume KnowThem web QA from a fresh cloud checkout. It covers a temporary test build, not an App Store release or a deployment. Keep KnowThem Expo-only for now; a Vercel deployment is not required for development.
 
 ## Start from a clean checkout
 
@@ -18,6 +18,7 @@ Use this runbook to resume KnowThem web QA from a fresh cloud checkout. It cover
 ## Build and open the app
 
 - Start the web app with `npm run web -- --port 8081`. First check that the server returns the app HTML from its own execution environment, then open the preview URL through the supported preview route or a browser on the same machine. The cloud browser may have a different loopback interface: a 404 or connection refusal there even while Expo serves HTML locally means the browser could not reach the preview, not that sign-in was tested. Use a reachable private test preview or a supported same-machine browser, rather than guessing URLs or publishing the app.
+- In the December 19 cloud session, the terminal served the build, but the separate browser could not reach it, including a loopback-only static server. Changing ports did not solve the problem. The next Expo-only route is to run Expo and open it on the same Mac, or use a supported private port forward. For native setup, see [Phone testing in the development handoff](../handoff.md#phone-testing-the-developers-main-ask). Do not treat a compiled bundle or an Auth health response as a successful login.
 - To verify compilation independently, run `npx --no-install expo export --platform web --output-dir /tmp/knowthem-web-export`. A successful export does not prove that Auth, sign-in, or navigation work in a browser.
 
 ## Signed-in checklist
