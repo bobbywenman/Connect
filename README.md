@@ -21,6 +21,8 @@ Remember the people in your life. KnowThem lets you map your networks (family, f
 
 React Native + Expo (TypeScript), Expo Router, TanStack Query, Zustand, Supabase.
 
+For a repeatable preview and signed-in smoke test, see the [cloud web QA runbook](docs/setup/cloud-web-qa.md).
+
 ## Getting started
 
 Requirements: Node 22 (see `.nvmrc`), npm, and for iOS a Mac with Xcode.
